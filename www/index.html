@@ -826,6 +826,89 @@
       </button>
     </div>
 
+    <!-- PATIENT GUARDIAN ALERT CARD -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Контроль та зв'язок з опікуном</span>
+        </span>
+      </div>
+      <p class="hint" style="margin-bottom:10px;">
+        Отримайте свій ID у Telegram-боті <a href="https://t.me/MedGrafikAlertBot" target="_blank" style="color:var(--primary); font-weight:700;">@MedGrafikAlertBot</a> (кнопка «Старт»). Якщо пацієнт пропустить прийом після всіх повторів, опікун миттєво отримає тривогу в Telegram.
+      </p>
+
+      <div style="margin-bottom:10px;">
+        <a href="https://t.me/MedGrafikAlertBot" target="_blank" class="btn btn-outline btn-sm btn-block" style="text-decoration:none; color:var(--primary); border-color:var(--primary);">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Відкрити @MedGrafikAlertBot у Telegram</span>
+        </a>
+      </div>
+
+      <div class="form-group">
+        <label>Ім'я пацієнта (відображатиметься у тривозі та звітах)</label>
+        <input type="text" id="set-patient-name" placeholder="Напр. Бабуся Оля або Іван Петрович">
+      </div>
+
+      <div class="row-align-bottom form-group">
+        <div class="col">
+          <label>Мій Telegram ID (пацієнта)</label>
+          <input type="text" id="set-my-tg-id" placeholder="Напр. 123456789" inputmode="numeric">
+        </div>
+        <div class="col">
+          <label>Telegram ID опікуна / лікаря</label>
+          <input type="text" id="set-guardian-tg-id" placeholder="Напр. 987654321" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="chip-label" style="width:100%;">
+          <input type="checkbox" id="set-alert-guardian" checked>
+          <span>Надсилати тривогу опікуну при пропуску прийому</span>
+        </label>
+      </div>
+
+      <div class="row" style="gap:8px;">
+        <button type="button" class="btn btn-primary col" onclick="bindGuardianPair()">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Прив'язати</span>
+        </button>
+        <button type="button" class="btn btn-outline col" onclick="sendTestAlertToGuardian()">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Тест тривоги</span>
+        </button>
+      </div>
+      <div id="guardian-bind-status" class="hint" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- WARDS CONTROL CARD (FOR GUARDIAN / DOCTOR) -->
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Мої підопічні (для опікуна / лікаря)</span>
+        </span>
+      </div>
+      <p class="hint" style="margin-bottom:10px;">
+        Додайте ID пацієнтів, за якими ви стежите. Кнопка «Запитати звіт» надішле запит на телефон пацієнта, а детальний звіт про прийоми прийде вам у Telegram.
+      </p>
+
+      <div id="wards-list" style="margin-bottom:10px;"></div>
+
+      <div class="row-align-bottom" style="gap:8px;">
+        <div class="col">
+          <label>Ім'я підопічного</label>
+          <input type="text" id="new-ward-name" placeholder="Напр. Мама">
+        </div>
+        <div class="col">
+          <label>Telegram ID</label>
+          <input type="text" id="new-ward-id" placeholder="123456789" inputmode="numeric">
+        </div>
+        <button type="button" class="btn btn-primary" style="height:40px;" onclick="addWard()">Додати</button>
+      </div>
+      <div id="wards-action-status" class="hint" style="margin-top:6px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span class="card-title-left">
@@ -1096,6 +1179,11 @@
 </div>
 
 <script>
+/* ================= TELEGRAM & GOOGLE GATEWAY CONFIG ================= */
+const GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbx3ZWKpOSnx_vblul-pQRdY1RnE1foR4XjENl3wAaNQhXrNzE-gxJ1RBL_1SY3LxiwO/exec';
+const BOT_USERNAME = 'MedGrafikAlertBot';
+const BOT_URL = 'https://t.me/' + BOT_USERNAME;
+
 /* ================= SVG ICONS LIBRARY ================= */
 const ICONS = {
   check: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -1109,7 +1197,11 @@ const ICONS = {
   clock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   clipboard: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>',
   pillLarge: '<svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
-  checkCircleLarge: '<svg class="svg-icon svg-icon-xl" style="color:var(--success);" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+  checkCircleLarge: '<svg class="svg-icon svg-icon-xl" style="color:var(--success);" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  shield: '<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  send: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  refresh: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+  link: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
 };
 
 /* ================= CAPACITOR NATIVE BRIDGE ================= */
@@ -1137,7 +1229,12 @@ const DEFAULT_STATE = {
     warnMinutes: 15,
     repeatEnabled: true,
     repeatInterval: 10,
-    repeatMax: 3
+    repeatMax: 3,
+    myTgId: '',
+    patientName: '',
+    guardianTgId: '',
+    alertGuardianOnMiss: true,
+    wards: []
   },
   activeCourseId: null,
   courses: [],
@@ -1857,6 +1954,12 @@ function renderSettings() {
   document.getElementById('set-repeat-interval').value = state.settings.repeatInterval;
   document.getElementById('set-repeat-max').value = state.settings.repeatMax;
   toggleRepeatFields();
+
+  document.getElementById('set-patient-name').value = state.settings.patientName || '';
+  document.getElementById('set-my-tg-id').value = state.settings.myTgId || '';
+  document.getElementById('set-guardian-tg-id').value = state.settings.guardianTgId || '';
+  document.getElementById('set-alert-guardian').checked = state.settings.alertGuardianOnMiss !== false;
+  renderWardsList();
 }
 
 /* ================= SETTINGS & RINGTONE ACTIONS ================= */
@@ -1926,6 +2029,10 @@ function saveSettings() {
   state.settings.repeatEnabled = document.getElementById('set-repeat-enabled').checked;
   state.settings.repeatInterval = Math.max(1, parseInt(document.getElementById('set-repeat-interval').value, 10) || 10);
   state.settings.repeatMax = Math.max(1, parseInt(document.getElementById('set-repeat-max').value, 10) || 3);
+  state.settings.patientName = document.getElementById('set-patient-name').value.trim();
+  state.settings.myTgId = document.getElementById('set-my-tg-id').value.trim();
+  state.settings.guardianTgId = document.getElementById('set-guardian-tg-id').value.trim();
+  state.settings.alertGuardianOnMiss = document.getElementById('set-alert-guardian').checked;
   saveState();
 
   if (prevRemindMeals !== state.settings.remindMeals) {
@@ -2632,6 +2739,23 @@ function checkAlarmsTick() {
       );
       break;
     }
+
+    // Escalate to guardian if all repeats exhausted + 1 repeat interval passed
+    const escalationDelayMs = state.settings.repeatEnabled ? repeatMs : (15 * 60000);
+    const repeatsDone = !state.settings.repeatEnabled || (d.repeatCount >= state.settings.repeatMax);
+    if (
+      !isMeal &&
+      state.settings.alertGuardianOnMiss !== false &&
+      state.settings.myTgId &&
+      !d.guardianAlertSent &&
+      repeatsDone &&
+      d.lastNotifiedAt &&
+      (now - d.lastNotifiedAt >= escalationDelayMs)
+    ) {
+      d.guardianAlertSent = true;
+      stateChanged = true;
+      escalateMissedDoseToGuardian(d);
+    }
   }
 
   if (stateChanged) saveState();
@@ -2705,12 +2829,227 @@ function resetAllData() {
   renderSchedule();
 }
 
+
+/* ================= GUARDIAN & GATEWAY SYNC ================= */
+async function postToGateway(payload) {
+  try {
+    await fetch(GATEWAY_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function bindGuardianPair() {
+  const patientId = document.getElementById('set-my-tg-id').value.trim();
+  const guardianId = document.getElementById('set-guardian-tg-id').value.trim();
+  const patientName = document.getElementById('set-patient-name').value.trim();
+  const statusEl = document.getElementById('guardian-bind-status');
+
+  if (!patientId || !guardianId) {
+    return alert('Вкажіть ваш Telegram ID та Telegram ID опікуна/лікаря.');
+  }
+  if (patientId === guardianId) {
+    return alert('ID пацієнта та ID опікуна не можуть збігатися.');
+  }
+
+  state.settings.myTgId = patientId;
+  state.settings.guardianTgId = guardianId;
+  state.settings.patientName = patientName;
+  saveState();
+
+  statusEl.textContent = 'Надсилаємо запит прив\'язки...';
+  const ok = await postToGateway({
+    action: 'bind',
+    patientId,
+    guardianId
+  });
+
+  if (ok) {
+    statusEl.textContent = 'Запит на прив\'язку відправлено! Опікун отримає підтвердження у Telegram.';
+  } else {
+    statusEl.textContent = 'Помилка мережі. Перевірте підключення до інтернету.';
+  }
+}
+
+async function sendTestAlertToGuardian() {
+  const patientId = document.getElementById('set-my-tg-id').value.trim();
+  const guardianId = document.getElementById('set-guardian-tg-id').value.trim();
+  const patientName = document.getElementById('set-patient-name').value.trim();
+  const statusEl = document.getElementById('guardian-bind-status');
+
+  if (!patientId && !guardianId) {
+    return alert('Спочатку вкажіть хоча б свій Telegram ID або ID опікуна.');
+  }
+
+  statusEl.textContent = 'Надсилаємо тестову тривогу...';
+  const ok = await postToGateway({
+    action: 'alert',
+    patientId: patientId || 'test',
+    guardianId: guardianId || '',
+    patientName: patientName || 'Тестовий пацієнт',
+    medTitle: 'Тестовий препарат — 1 табл.',
+    scheduledTime: formatTime(Date.now())
+  });
+
+  statusEl.textContent = ok
+    ? 'Тестову тривогу надіслано! Перевірте Telegram опікуна.'
+    : 'Не вдалося надіслати тестову тривогу (перевірте інтернет).';
+}
+
+async function escalateMissedDoseToGuardian(dose) {
+  if (!state.settings.myTgId) return;
+  await postToGateway({
+    action: 'alert',
+    patientId: state.settings.myTgId,
+    guardianId: state.settings.guardianTgId || '',
+    patientName: state.settings.patientName || '',
+    medTitle: `#${dose.order} ${dose.medName} — ${dose.dosage} (${dose.courseName})`,
+    scheduledTime: `${formatTime(dose.scheduledAt)} (${formatDateBadge(dose.scheduledAt)})`
+  });
+}
+
+function buildTodayAdherenceReport() {
+  const now = Date.now();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date(startOfToday.getTime() + 86400000);
+
+  const todayDoses = state.doses.filter(
+    d => (d.type || 'med') === 'med' && d.scheduledAt >= startOfToday.getTime() && d.scheduledAt < endOfToday.getTime()
+  );
+
+  if (todayDoses.length === 0) {
+    return 'На сьогодні запланованих прийомів ліків немає.';
+  }
+
+  const lines = todayDoses.map(d => {
+    const t = formatTime(d.scheduledAt);
+    if (d.status === 'taken') {
+      return `✅ ${t} — ${d.medName} (${d.dosage}) — прийнято о ${formatTime(d.takenAt)}`;
+    }
+    if (d.status === 'skipped') {
+      return `⏭ ${t} — ${d.medName} (${d.dosage}) — пропущено`;
+    }
+    if (now - d.scheduledAt > 15 * 60000) {
+      return `⚠️ ${t} — ${d.medName} (${d.dosage}) — ПРОСТРОЧЕНО`;
+    }
+    return `⏳ ${t} — ${d.medName} (${d.dosage}) — очікується`;
+  });
+
+  const takenCount = todayDoses.filter(d => d.status === 'taken').length;
+  lines.push(`\nПідсумок за сьогодні: прийнято ${takenCount} з ${todayDoses.length}.`);
+  return lines.join('\n');
+}
+
+async function checkIncomingGuardianReportRequest() {
+  const myId = (state.settings.myTgId || '').trim();
+  if (!myId) return;
+
+  try {
+    const url = `${GATEWAY_URL}?action=checkRequest&patientId=${encodeURIComponent(myId)}`;
+    const resp = await fetch(url);
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.hasRequest && data.guardianId) {
+      const reportText = buildTodayAdherenceReport();
+      await postToGateway({
+        action: 'sendReport',
+        patientId: myId,
+        guardianId: data.guardianId,
+        patientName: state.settings.patientName || '',
+        reportText
+      });
+    }
+  } catch (e) {}
+}
+
+/* ================= WARDS MANAGEMENT (GUARDIAN MODE) ================= */
+function renderWardsList() {
+  const box = document.getElementById('wards-list');
+  if (!box) return;
+  const wards = state.settings.wards || [];
+  if (wards.length === 0) {
+    box.innerHTML = `<div class="hint" style="padding:10px; background:var(--surface-alt); border-radius:8px; text-align:center;">Список підопічних порожній.</div>`;
+    return;
+  }
+
+  box.innerHTML = wards.map((w, idx) => `
+    <div class="meal-setting-row">
+      <div style="flex:1; min-width:0;">
+        <div class="meal-setting-name">${escapeHtml(w.name)}</div>
+        <div class="hint">ID: ${escapeHtml(w.id)}</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" onclick="requestWardReport(${idx})">
+        ${ICONS.refresh}
+        <span>Запитати звіт</span>
+      </button>
+      <button type="button" class="btn btn-sm btn-outline btn-icon-only" style="color:var(--danger); height:36px;" onclick="removeWard(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addWard() {
+  const name = document.getElementById('new-ward-name').value.trim();
+  const id = document.getElementById('new-ward-id').value.trim();
+  if (!name || !id) return alert('Вкажіть ім\'я підопічного та його Telegram ID.');
+
+  if (!Array.isArray(state.settings.wards)) state.settings.wards = [];
+  if (state.settings.wards.some(w => w.id === id)) {
+    return alert('Підопічний з таким ID вже є у списку.');
+  }
+
+  state.settings.wards.push({ name, id });
+  saveState();
+  document.getElementById('new-ward-name').value = '';
+  document.getElementById('new-ward-id').value = '';
+  renderWardsList();
+}
+
+function removeWard(idx) {
+  state.settings.wards.splice(idx, 1);
+  saveState();
+  renderWardsList();
+}
+
+async function requestWardReport(idx) {
+  const ward = (state.settings.wards || [])[idx];
+  if (!ward) return;
+
+  const myGuardianId = (state.settings.myTgId || '').trim();
+  if (!myGuardianId) {
+    return alert('Спочатку вкажіть свій особистий Telegram ID у полі «Мій Telegram ID» вище, щоб бот знав, куди надіслати звіт.');
+  }
+
+  const statusEl = document.getElementById('wards-action-status');
+  statusEl.textContent = `Надсилаємо запит звіту для «${ward.name}»...`;
+
+  const ok = await postToGateway({
+    action: 'requestReport',
+    patientId: ward.id,
+    guardianId: myGuardianId
+  });
+
+  if (ok) {
+    statusEl.textContent = `Запит надіслано! Щойно телефон пацієнта «${ward.name}» вийде на зв'язок, повний звіт за сьогодні прийде вам у Telegram.`;
+  } else {
+    statusEl.textContent = 'Помилка мережі при надсиланні запиту.';
+  }
+}
+
 /* ================= INIT ================= */
 initNativeNotifications();
 syncNativeNotifications();
 renderSchedule();
 setInterval(checkAlarmsTick, 2000);
 checkAlarmsTick();
+setInterval(checkIncomingGuardianReportRequest, 25000);
+setTimeout(checkIncomingGuardianReportRequest, 3000);
 </script>
 </body>
 </html>
