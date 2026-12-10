@@ -32,7 +32,7 @@
     --card-completed-bg: #f3faf7;
     --card-completed-border: #bbf7d0;
     --radius: 12px;
-    --shadow: 0 2px 8px rgba(0,0,0,0.07);
+    --shadow: 0 2px 8px rgba(0,0,0,0.06);
     --shell-width: 720px;
   }
 
@@ -43,15 +43,15 @@
     --surface-hover: #1e3a5f;
     --primary: #3b82f6;
     --primary-hover: #60a5fa;
-    --primary-light: rgba(59, 130, 246, 0.2);
+    --primary-light: rgba(59, 130, 246, 0.22);
     --success: #10b981;
-    --success-light: rgba(16, 185, 129, 0.2);
+    --success-light: rgba(16, 185, 129, 0.22);
     --warning: #f59e0b;
-    --warning-light: rgba(245, 158, 11, 0.2);
+    --warning-light: rgba(245, 158, 11, 0.22);
     --danger: #ef4444;
-    --danger-light: rgba(239, 68, 68, 0.2);
+    --danger-light: rgba(239, 68, 68, 0.22);
     --meal: #38bdf8;
-    --meal-light: rgba(56, 189, 248, 0.2);
+    --meal-light: rgba(56, 189, 248, 0.22);
     --text: #f1f5f9;
     --text-muted: #94a3b8;
     --border: #475569;
@@ -64,47 +64,131 @@
     --shadow: 0 2px 10px rgba(0,0,0,0.35);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.45;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.42;
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
     transition: background-color 0.2s, color 0.2s;
   }
 
+  /* Vector Icons */
+  .svg-icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .svg-icon-sm { width: 15px; height: 15px; }
+  .svg-icon-lg { width: 22px; height: 22px; }
+  .svg-icon-xl { width: 34px; height: 34px; }
+
+  /* Header */
   header {
-    background: #1a56db; color: #fff;
-    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
-    position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    background: #1a56db;
+    color: #fff;
+    padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
   }
   html[data-theme="dark"] header {
     background: #172554;
     border-bottom: 1px solid var(--border-subtle);
   }
   .header-inner {
-    max-width: var(--shell-width); margin: 0 auto; width: 100%;
-    display: flex; justify-content: space-between; align-items: center;
+    max-width: var(--shell-width);
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
-  header h1 { font-size: 1.2rem; font-weight: 700; }
-  .header-clock { font-size: 0.9rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+  header h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-clock {
+    font-size: 0.86rem;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
 
-  main { max-width: var(--shell-width); margin: 0 auto; padding: 14px; }
+  main {
+    max-width: var(--shell-width);
+    margin: 0 auto;
+    padding: 12px;
+  }
 
   .tab-content { display: none; }
   .tab-content.active { display: block; }
 
+  /* Cards */
   .card {
-    background: var(--surface); border-radius: var(--radius); padding: 16px;
-    margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-subtle);
   }
   .card.active-course-card {
     border: 2px solid var(--primary);
   }
-  .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
 
+  /* Buttons */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 11px 16px; border-radius: 10px; border: none; font-size: 0.98rem;
-    font-weight: 600; cursor: pointer; transition: 0.15s; text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+    text-align: center;
+    line-height: 1.2;
   }
   .btn:active { transform: scale(0.98); }
   .btn-primary { background: var(--primary); color: #fff; }
@@ -113,24 +197,74 @@
   .btn-meal { background: var(--meal); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
-  .btn-sm { padding: 7px 12px; font-size: 0.88rem; border-radius: 8px; }
+  .btn-sm { padding: 7px 10px; font-size: 0.85rem; border-radius: 8px; }
+  .btn-icon-only { padding: 7px 9px; min-width: 36px; }
   .btn-block { width: 100%; }
 
-  .form-group { margin-bottom: 14px; }
-  label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.95rem; color: var(--text); }
-  .hint { font-size: 0.84rem; color: var(--text-muted); margin-top: 3px; }
+  /* Forms & Inputs */
+  .form-group { margin-bottom: 12px; }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .hint { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
   input[type="text"], input[type="number"], input[type="time"], input[type="datetime-local"], input[type="file"], select, textarea {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px;
-    font-size: 1rem; background: var(--surface); color: var(--text);
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.95rem;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 40px;
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 
   .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row-align-bottom { display: flex; gap: 10px; align-items: flex-end; }
+  .row-align-bottom > .col { min-width: 0; }
   .col { flex: 1; min-width: 120px; }
 
+  /* Meal Settings Row - strict 1 line */
+  .meal-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+  }
+  .meal-setting-name {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.94rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .meal-setting-time {
+    width: 108px !important;
+    min-height: 36px !important;
+    padding: 5px 8px !important;
+    flex-shrink: 0;
+  }
+
+  /* Badges */
   .badge {
-    display: inline-block; padding: 3px 9px; border-radius: 20px;
-    font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
   .badge-pending { background: var(--primary-light); color: var(--primary); }
   .badge-active-course { background: var(--primary); color: #fff; }
@@ -140,105 +274,273 @@
   .badge-taken { background: var(--success-light); color: var(--success); }
   .badge-skipped { background: var(--surface-alt); color: var(--text-muted); }
 
-  /* Active Course Header Banner */
-  .active-course-header {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
-    flex-wrap: wrap;
+  /* Compact Active Course Bar on Schedule Tab */
+  .active-course-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .active-course-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
   }
   .active-course-title {
-    font-size: 1.05rem; font-weight: 700; color: var(--primary);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .course-switcher-select {
+    padding: 5px 8px !important;
+    min-height: 34px !important;
+    font-size: 0.9rem !important;
+    font-weight: 700;
+    color: var(--primary) !important;
+    border-color: var(--primary) !important;
   }
 
-  /* Course Med Progress List */
+  /* 2x2 Filter Grid on Mobile, 4-col on Desktop */
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  @media (min-width: 560px) {
+    .filter-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .filter-grid .btn {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Course Meta & Med Progress List */
+  .course-meta-compact {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .course-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .course-meds-progress-list {
-    list-style: none; padding: 0; margin: 0 0 12px 0;
-    display: flex; flex-direction: column; gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   .course-med-progress-row {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-    padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; border: 1px solid var(--border-subtle);
-    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    font-size: 0.9rem;
   }
   .course-med-progress-row.completed {
-    background: var(--card-completed-bg); border-color: var(--card-completed-border);
+    background: var(--card-completed-bg);
+    border-color: var(--card-completed-border);
+  }
+  .course-card-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .course-card-actions .btn-action-grow {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 0.84rem;
   }
 
   /* Schedule Items */
   .date-divider {
-    font-weight: 700; font-size: 0.95rem; color: var(--text-muted);
-    margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--border-subtle);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--border-subtle);
     text-transform: capitalize;
   }
   .dose-card {
-    background: var(--surface); border-radius: var(--radius); padding: 14px;
-    margin-bottom: 10px; box-shadow: var(--shadow); border-left: 5px solid var(--primary);
-    border-top: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);
-    display: flex; flex-direction: column; gap: 10px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--primary);
+    border-top: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   .dose-card.type-meal { border-left-color: var(--meal); background: var(--card-meal-bg); }
   .dose-card.status-due { border-left-color: var(--warning); background: var(--card-due-bg); }
   .dose-card.status-overdue { border-left-color: var(--danger); background: var(--card-overdue-bg); }
-  .dose-card.status-taken { border-left-color: var(--success); opacity: 0.9; }
+  .dose-card.status-taken { border-left-color: var(--success); opacity: 0.92; }
   .dose-card.status-skipped { border-left-color: #9ca3af; opacity: 0.65; }
 
-  .dose-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .dose-datetime-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  .dose-top-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-  .dose-time { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .dose-time-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dose-time {
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
   .dose-date-chip {
-    display: inline-block; padding: 2px 8px; border-radius: 6px;
-    background: var(--surface-alt); border: 1px solid var(--border-subtle);
-    font-size: 0.82rem; font-weight: 700; color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
   }
   .dose-order {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--primary); color: #fff; width: 22px; height: 22px; border-radius: 50%;
-    font-size: 0.78rem; font-weight: 700; margin-right: 6px; vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    color: #fff;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
   }
-  .dose-med { font-size: 1.1rem; font-weight: 700; margin-top: 5px; }
-  .dose-meta { font-size: 0.9rem; color: var(--text-muted); }
-  .dose-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dose-med {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .dose-note-line {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .dose-actions {
+    display: flex;
+    gap: 8px;
+  }
 
   /* Chips & Checkboxes */
-  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
   .chip-label {
-    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
-    border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer;
-    font-weight: 600; font-size: 0.92rem; background: var(--surface); color: var(--text); user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: var(--surface);
+    color: var(--text);
+    user-select: none;
   }
-  .chip-label input { width: 17px; height: 17px; accent-color: var(--primary); }
+  .chip-label input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
   .chip-label:has(input:checked) { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
 
   .time-tag {
-    display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light);
-    color: var(--primary); padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
   }
   .time-tag button { background: none; border: none; color: var(--danger); font-weight: 800; cursor: pointer; font-size: 1rem; }
 
-  /* Bottom Nav centered to match App Shell width */
+  /* Bottom Nav centered to match App Shell width with safe padding for Android 3-button nav */
   nav.bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    max-width: var(--shell-width); margin: 0 auto;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: var(--shell-width);
+    margin: 0 auto;
     background: var(--surface);
     border-top: 1px solid var(--border-subtle);
     border-left: 1px solid var(--border-subtle);
     border-right: 1px solid var(--border-subtle);
     border-top-left-radius: 14px;
     border-top-right-radius: 14px;
-    padding-bottom: env(safe-area-inset-bottom);
-    display: flex; z-index: 60;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.12);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    display: flex;
+    z-index: 60;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
     overflow: hidden;
   }
   nav.bottom-nav button {
-    flex: 1; padding: 10px 4px; border: none; background: none; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    color: var(--text-muted); font-size: 0.78rem; font-weight: 600;
+    flex: 1;
+    padding: 9px 4px 7px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
   }
-  nav.bottom-nav button.active { color: var(--primary); background: var(--surface-hover); }
-  nav.bottom-nav button span.icon { font-size: 1.25rem; }
+  nav.bottom-nav button.active {
+    color: var(--primary);
+    background: var(--surface-hover);
+  }
 
   @media (max-width: 720px) {
     nav.bottom-nav {
@@ -248,48 +550,121 @@
     }
   }
 
-  /* Modals & Notification Banner */
+  /* Modals with Sticky Header & Sticky Footer */
   .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 100;
-    display: none; align-items: center; justify-content: center; padding: 14px;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--surface); color: var(--text); border-radius: 14px; max-width: 560px; width: 100%;
-    max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
     border: 1px solid var(--border-subtle);
   }
-  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; }
-  .modal-header h2 { font-size: 1.15rem; }
-  .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); line-height: 1; }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+  .modal-header h2 { font-size: 1.08rem; font-weight: 700; }
+  .close-btn {
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
 
   #alarm-overlay {
-    position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: 12px;
-    max-width: calc(var(--shell-width) - 24px); margin: 0 auto;
-    background: #111827; color: #fff; border-radius: 14px; padding: 16px;
-    z-index: 200; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid var(--warning);
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    max-width: calc(var(--shell-width) - 24px);
+    margin: 0 auto;
+    background: #111827;
+    color: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    z-index: 200;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 2px solid var(--warning);
     display: none;
   }
   #alarm-overlay.active { display: block; animation: pulseBorder 1.5s infinite; }
   @keyframes pulseBorder { 0%, 100% { border-color: var(--warning); } 50% { border-color: #fff; } }
 
   .med-item-box {
-    border: 1.5px solid var(--border-subtle); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--surface-alt);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
   }
   .preview-med-item {
-    border-left: 3px solid var(--primary); padding: 8px 10px; background: var(--surface);
-    border-radius: 6px; margin-top: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-left: 3px solid var(--primary);
+    padding: 8px 10px;
+    background: var(--surface);
+    border-radius: 6px;
+    margin-top: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   }
-  .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
-  .filter-bar button { white-space: nowrap; }
-  .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
 </style>
 </head>
 <body>
 
 <header>
   <div class="header-inner">
-    <h1>💊 МедГрафік</h1>
+    <h1>
+      <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+      <span>МедГрафік</span>
+    </h1>
     <div class="header-clock" id="live-clock">--:--</div>
   </div>
 </header>
@@ -298,25 +673,25 @@
 <div id="alarm-overlay">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
     <div>
-      <div id="alarm-badge" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px; color:#fbbf24; font-weight:800;">НАГАДУВАННЯ</div>
-      <div id="alarm-title" style="font-size:1.15rem; font-weight:700; margin:4px 0;"></div>
-      <div id="alarm-body" style="font-size:0.95rem; color:#d1d5db;"></div>
+      <div id="alarm-badge" style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; color:#fbbf24; font-weight:800;">НАГАДУВАННЯ</div>
+      <div id="alarm-title" style="font-size:1.1rem; font-weight:700; margin:4px 0;"></div>
+      <div id="alarm-body" style="font-size:0.9rem; color:#d1d5db;"></div>
     </div>
-    <button class="close-btn" style="color:#fff;" onclick="dismissAlarmBanner()">×</button>
+    <button class="close-btn" style="background:#374151; border-color:#4b5563; color:#fff;" onclick="dismissAlarmBanner()">×</button>
   </div>
-  <div style="display:flex; gap:10px; margin-top:12px;" id="alarm-actions"></div>
+  <div style="display:flex; gap:8px; margin-top:12px;" id="alarm-actions"></div>
 </div>
 
 <main>
   <!-- TAB 1: SCHEDULE -->
   <section id="tab-schedule" class="tab-content active">
-    <div class="card" style="padding:12px;">
-      <div id="schedule-active-course-bar" class="active-course-header" style="display:none;"></div>
-      <div class="filter-bar" style="margin-bottom:0;">
+    <div class="card" style="padding:11px 12px;">
+      <div id="schedule-active-course-bar" class="active-course-bar" style="display:none;"></div>
+      <div class="filter-grid">
         <button class="btn btn-sm btn-primary" id="flt-today" onclick="setScheduleFilter('today')">Сьогодні</button>
         <button class="btn btn-sm btn-outline" id="flt-upcoming" onclick="setScheduleFilter('upcoming')">Актуальні</button>
-        <button class="btn btn-sm btn-outline" id="flt-all" onclick="setScheduleFilter('all')">Увесь графік курсу</button>
-        <button class="btn btn-sm btn-outline" id="flt-taken" onclick="setScheduleFilter('taken')">Історія прийнятих</button>
+        <button class="btn btn-sm btn-outline" id="flt-all" onclick="setScheduleFilter('all')">Увесь графік</button>
+        <button class="btn btn-sm btn-outline" id="flt-taken" onclick="setScheduleFilter('taken')">Історія</button>
       </div>
     </div>
     <div id="schedule-container"></div>
@@ -324,9 +699,15 @@
 
   <!-- TAB 2: COURSES -->
   <section id="tab-courses" class="tab-content">
-    <div class="row" style="margin-bottom:14px;">
-      <button class="btn btn-primary col" onclick="openCourseModal()">+ Новий курс лікування</button>
-      <button class="btn btn-outline col" onclick="openImportModal()">📥 Завантажити курс</button>
+    <div class="row" style="margin-bottom:12px; gap:8px;">
+      <button class="btn btn-primary col" onclick="openCourseModal()">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Новий курс</span>
+      </button>
+      <button class="btn btn-outline col" onclick="openImportModal()">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Завантажити</span>
+      </button>
     </div>
     <div id="courses-container"></div>
   </section>
@@ -334,63 +715,79 @@
   <!-- TAB 3: SETTINGS -->
   <section id="tab-settings" class="tab-content">
     <div class="card">
-      <div class="card-title">🎨 Тема оформлення</div>
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span>Тема оформлення</span>
+        </span>
+      </div>
       <div class="form-group" style="margin-bottom:0;">
         <label>Режим кольорів інтерфейсу</label>
         <select id="set-theme" onchange="onThemeSelectChange()">
-          <option value="auto">Авто (відповідно до теми пристрою)</option>
+          <option value="auto">Авто (як у системі)</option>
           <option value="light">Світла тема</option>
           <option value="dark">Темна тема</option>
         </select>
-        <div class="hint">У режимі «Авто» додаток автоматично перемикається на темну тему вночі, якщо це увімкнено в налаштуваннях телефону.</div>
+        <div class="hint">У режимі «Авто» додаток автоматично підлаштовується під денну або нічну тему смартфона.</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">🍽️ Індивідуальний розклад прийомів їжі</div>
-      <p class="hint" style="margin-bottom:12px;">Використовується для автоматичного розрахунку часу ліків, призначених до, під час або після їжі.</p>
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          <span>Розклад прийомів їжі</span>
+        </span>
+      </div>
+      <p class="hint" style="margin-bottom:10px;">Використовується для розрахунку часу ліків, призначених до, під час або після їжі.</p>
       <div id="meals-list"></div>
-      <div class="row" style="margin-top:10px; align-items:flex-end;">
+      <div class="row-align-bottom" style="margin-top:10px; gap:8px;">
         <div class="col">
-          <label>Назва прийому їжі</label>
-          <input type="text" id="new-meal-name" placeholder="Напр. Другий сніданок">
+          <label>Новий прийом їжі</label>
+          <input type="text" id="new-meal-name" placeholder="Напр. Полуденок">
         </div>
-        <div style="width:125px;">
+        <div style="width:108px; flex-shrink:0;">
           <label>Час</label>
-          <input type="time" id="new-meal-time" value="10:30">
+          <input type="time" id="new-meal-time" value="10:30" style="padding:9px 8px;">
         </div>
-        <button class="btn btn-primary" onclick="addMeal()">Додати</button>
+        <button class="btn btn-primary" style="height:40px;" onclick="addMeal()">Додати</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">🔔 Налаштування нагадувань та мелодії</div>
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span>Нагадування та мелодія</span>
+        </span>
+      </div>
 
-      <div id="native-perm-banner" style="display:none; background:var(--warning-light); padding:10px; border-radius:8px; margin-bottom:12px; font-size:0.9rem;">
-        ⚠️ Дозвіл на сповіщення Android не надано. <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="requestNativePermissions()">Надати дозвіл</button>
+      <div id="native-perm-banner" style="display:none; background:var(--warning-light); padding:10px; border-radius:8px; margin-bottom:12px; font-size:0.88rem;">
+        <div>Дозвіл на системні сповіщення Android не надано.</div>
+        <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="requestNativePermissions()">Надати дозвіл</button>
       </div>
 
       <div class="form-group">
         <label class="chip-label" style="width:100%;">
           <input type="checkbox" id="set-remind-meals" checked>
-          Нагадувати про прийом їжі, якщо до нього прив'язані ліки
+          <span>Нагадувати про прийом їжі, якщо до нього прив'язані ліки</span>
         </label>
-        <div class="hint">Якщо препарат приймається зі зміщенням (напр., за 15–30 хв до їжі), програма окремо нагадає, коли час поїсти.</div>
       </div>
 
       <div class="form-group">
-        <label>Мелодія сигналу нагадування</label>
-        <div class="row" style="align-items:center;">
-          <div class="col">
-            <select id="set-ringtone" onchange="onRingtoneSelectChange()">
-              <option value="chime">М'який передзвін (стандартна)</option>
-              <option value="urgent">Інтенсивний будильник (потрійний)</option>
-              <option value="melody">Медична мелодія (плавна)</option>
-              <option value="bell">Дзвіночок (короткий)</option>
-              <option value="custom">Власний аудіофайл із пристрою...</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn-outline" onclick="triggerTestSound()">🔔 Тест звуку</button>
+        <label>Мелодія сигналу</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="set-ringtone" style="flex:1; min-width:0;" onchange="onRingtoneSelectChange()">
+            <option value="chime">М'який передзвін</option>
+            <option value="urgent">Інтенсивний будильник</option>
+            <option value="melody">Медична мелодія</option>
+            <option value="bell">Короткий дзвіночок</option>
+            <option value="custom">Власний аудіофайл...</option>
+          </select>
+          <button type="button" class="btn btn-outline" style="flex-shrink:0; height:40px;" onclick="triggerTestSound()">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>Тест</span>
+          </button>
         </div>
       </div>
 
@@ -401,37 +798,44 @@
       </div>
 
       <div class="form-group">
-        <label>Попередити за (хвилин до основного прийому)</label>
+        <label>Попередити за (хвилин до прийому)</label>
         <input type="number" id="set-warn-min" min="0" max="180" value="15">
-        <div class="hint">Перше попереджувальне сповіщення прийде за вказану кількість хвилин (0 — вимкнути).</div>
       </div>
 
       <div class="form-group">
         <label class="chip-label" style="width:100%;">
           <input type="checkbox" id="set-repeat-enabled" checked onchange="toggleRepeatFields()">
-          Повторювати нагадування, якщо прийом не відмічено
+          <span>Повторювати сигнал, якщо прийом не відмічено</span>
         </label>
       </div>
 
-      <div id="repeat-fields" class="row">
-        <div class="col form-group">
-          <label>Інтервал повтору (хв)</label>
+      <div id="repeat-fields" class="row-align-bottom" style="margin-bottom:12px;">
+        <div class="col">
+          <label>Інтервал (хв)</label>
           <input type="number" id="set-repeat-interval" min="1" max="120" value="10">
         </div>
-        <div class="col form-group">
-          <label>Максимум повторів</label>
+        <div class="col">
+          <label>Макс. повторів</label>
           <input type="number" id="set-repeat-max" min="1" max="20" value="3">
         </div>
       </div>
 
-      <button class="btn btn-success btn-block" onclick="saveSettings()">💾 Зберегти налаштування</button>
+      <button class="btn btn-success btn-block" onclick="saveSettings()">
+        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Зберегти налаштування</span>
+      </button>
     </div>
 
     <div class="card">
-      <div class="card-title">🛠️ Керування даними</div>
-      <div class="row">
-        <button class="btn btn-outline col" onclick="loadDemoCourse()">Завантажити демо-курс</button>
-        <button class="btn btn-danger col" onclick="resetAllData()">Очистити всі дані</button>
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg class="svg-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <span>Керування даними</span>
+        </span>
+      </div>
+      <div class="row" style="gap:8px;">
+        <button class="btn btn-outline col" onclick="loadDemoCourse()">Демо-курс</button>
+        <button class="btn btn-danger col" onclick="resetAllData()">Очистити все</button>
       </div>
     </div>
   </section>
@@ -440,15 +844,15 @@
 <!-- Bottom Navigation -->
 <nav class="bottom-nav">
   <button class="active" onclick="switchTab('schedule', this)">
-    <span class="icon">📅</span>
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     <span>Графік</span>
   </button>
   <button onclick="switchTab('courses', this)">
-    <span class="icon">📋</span>
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
     <span>Курси</span>
   </button>
   <button onclick="switchTab('settings', this)">
-    <span class="icon">⚙️</span>
+    <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span>Налаштування</span>
   </button>
 </nav>
@@ -460,25 +864,26 @@
       <h2 id="course-modal-title">Новий курс лікування</h2>
       <button class="close-btn" onclick="closeModal('modal-course')">×</button>
     </div>
-    <input type="hidden" id="edit-course-id">
-    <div class="form-group">
-      <label>Назва курсу</label>
-      <input type="text" id="course-name" placeholder="Напр. Відновлення після застуди">
-    </div>
-    <div class="form-group">
-      <label>Дата та час початку курсу</label>
-      <input type="datetime-local" id="course-start">
-      <div class="hint">Загальна тривалість курсу розрахується автоматично до останнього прийому в графіку.</div>
-    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-course-id">
+      <div class="form-group">
+        <label>Назва курсу</label>
+        <input type="text" id="course-name" placeholder="Напр. Відновлення після застуди">
+      </div>
+      <div class="form-group">
+        <label>Дата та час початку курсу</label>
+        <input type="datetime-local" id="course-start">
+        <div class="hint">Тривалість розрахується автоматично до останнього прийому.</div>
+      </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px;">
-      <strong style="font-size:1.05rem;">Призначені препарати</strong>
-      <button class="btn btn-sm btn-primary" onclick="openMedForm()">+ Додати препарат</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; gap:8px;">
+        <strong style="font-size:0.98rem;">Призначені препарати</strong>
+        <button class="btn btn-sm btn-primary" onclick="openMedForm()">+ Додати</button>
+      </div>
+      <div id="course-meds-list"></div>
     </div>
-    <div id="course-meds-list"></div>
-
-    <div style="margin-top:16px; display:flex; gap:10px;">
-      <button class="btn btn-success col" onclick="saveCourse()">✅ Зберегти та побудувати графік</button>
+    <div class="modal-footer">
+      <button class="btn btn-success" style="flex:1;" onclick="saveCourse()">Зберегти курс</button>
       <button class="btn btn-outline" onclick="closeModal('modal-course')">Скасувати</button>
     </div>
   </div>
@@ -491,102 +896,101 @@
       <h2 id="med-modal-title">Додати препарат у курс</h2>
       <button class="close-btn" onclick="closeModal('modal-med')">×</button>
     </div>
-    <input type="hidden" id="edit-med-index" value="-1">
+    <div class="modal-body">
+      <input type="hidden" id="edit-med-index" value="-1">
 
-    <div class="row">
-      <div class="col form-group" style="flex:2;">
-        <label>Назва препарату *</label>
-        <input type="text" id="med-name" placeholder="Напр. Амоксиклав">
-      </div>
-      <div class="col form-group">
-        <label>Дозування *</label>
-        <input type="text" id="med-dosage" placeholder="Напр. 1 табл.">
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="col form-group">
-        <label>Кількість прийомів *</label>
-        <input type="number" id="med-count" min="1" max="500" value="10">
-        <div class="hint">Скільки разів всього прийняти</div>
-      </div>
-      <div class="col form-group">
-        <label>Порядок прийому</label>
-        <input type="number" id="med-order" min="1" max="50" value="1">
-        <div class="hint">Черговість (1, 2, 3...)</div>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label>Відстрочка старту від початку курсу</label>
-      <div class="row">
-        <div class="col">
-          <input type="number" id="med-delay-val" min="0" max="1000" value="0">
+      <div class="row-align-bottom form-group">
+        <div class="col" style="flex:2;">
+          <label>Назва препарату *</label>
+          <input type="text" id="med-name" placeholder="Напр. Амоксиклав">
         </div>
         <div class="col">
-          <select id="med-delay-unit">
-            <option value="hours">Годин</option>
-            <option value="days">Діб (× 24 год)</option>
-          </select>
+          <label>Дозування *</label>
+          <input type="text" id="med-dosage" placeholder="1 табл.">
         </div>
       </div>
-      <div class="hint">Використовуйте для зміни дози (напр. перший запис — 0 діб, другий — відстрочка 7 діб).</div>
-    </div>
 
-    <div class="form-group">
-      <label>Спосіб розкладу прийому</label>
-      <select id="med-mode" onchange="toggleMedModeFields()">
-        <option value="time">За часом (фіксовані години або інтервал)</option>
-        <option value="meal">За прийомом їжі (зі зміщенням у хвилинах)</option>
-      </select>
-    </div>
+      <div class="row-align-bottom form-group">
+        <div class="col">
+          <label>Кількість прийомів *</label>
+          <input type="number" id="med-count" min="1" max="500" value="10">
+        </div>
+        <div class="col">
+          <label>Черговість прийому</label>
+          <input type="number" id="med-order" min="1" max="50" value="1">
+        </div>
+      </div>
 
-    <!-- MODE: TIME -->
-    <div id="med-mode-time-box" class="card" style="background:var(--surface-alt); padding:12px;">
       <div class="form-group">
-        <label>Тип розкладу за часом</label>
-        <select id="med-time-subtype" onchange="toggleTimeSubtype()">
-          <option value="fixed">Фіксовані години доби (одна або декілька)</option>
-          <option value="interval">Повторювати через кожні __ годин</option>
+        <label>Відстрочка старту від початку курсу</label>
+        <div class="row-align-bottom">
+          <div class="col">
+            <input type="number" id="med-delay-val" min="0" max="1000" value="0">
+          </div>
+          <div class="col">
+            <select id="med-delay-unit">
+              <option value="hours">Годин</option>
+              <option value="days">Діб (× 24 год)</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint">Для зміни дози: 1-й запис — 0 діб, 2-й — відстрочка (напр. 7 діб).</div>
+      </div>
+
+      <div class="form-group">
+        <label>Спосіб розкладу прийому</label>
+        <select id="med-mode" onchange="toggleMedModeFields()">
+          <option value="time">За часом (години або інтервал)</option>
+          <option value="meal">За прийомом їжі (до / після їжі)</option>
         </select>
       </div>
 
-      <div id="time-fixed-box">
-        <label>Додати час прийому</label>
-        <div class="row" style="margin-bottom:8px;">
-          <input type="time" id="med-add-time-input" value="08:00" style="width:140px;">
-          <button type="button" class="btn btn-sm btn-primary" onclick="addFixedTimeTag()">+ Додати час</button>
+      <!-- MODE: TIME -->
+      <div id="med-mode-time-box" class="card" style="background:var(--surface-alt); padding:12px;">
+        <div class="form-group">
+          <label>Тип розкладу за часом</label>
+          <select id="med-time-subtype" onchange="toggleTimeSubtype()">
+            <option value="fixed">Фіксовані години доби</option>
+            <option value="interval">Через кожні N годин</option>
+          </select>
         </div>
-        <div id="med-fixed-times-tags" class="chip-group"></div>
+
+        <div id="time-fixed-box">
+          <label>Додати час прийому</label>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="time" id="med-add-time-input" value="08:00" style="flex:1;">
+            <button type="button" class="btn btn-sm btn-primary" style="height:40px;" onclick="addFixedTimeTag()">+ Додати час</button>
+          </div>
+          <div id="med-fixed-times-tags" class="chip-group"></div>
+        </div>
+
+        <div id="time-interval-box" style="display:none;">
+          <label>Повторювати через (годин)</label>
+          <input type="number" id="med-interval-hours" min="1" max="168" value="8">
+          <div class="hint">Перший прийом у момент старту препарату, далі кожні N годин.</div>
+        </div>
       </div>
 
-      <div id="time-interval-box" style="display:none;">
-        <label>Повторювати через (годин)</label>
-        <input type="number" id="med-interval-hours" min="1" max="168" value="8">
-        <div class="hint">Перший прийом відбудеться точно в момент старту препарату (початок курсу + відстрочка), далі кожні N годин.</div>
+      <!-- MODE: MEAL -->
+      <div id="med-mode-meal-box" class="card" style="background:var(--surface-alt); padding:12px; display:none;">
+        <div class="form-group">
+          <label>Оберіть прийоми їжі</label>
+          <div id="med-meals-checkboxes" class="chip-group"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Зміщення у хвилинах відносно їжі</label>
+          <input type="number" id="med-meal-offset" min="-180" max="180" value="-20">
+          <div class="hint">Від'ємне = <b>до їжі</b> (<code>-30</code>), <code>0</code> = під час їжі, додатне = <b>після їжі</b> (<code>+20</code>).</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+        <label>Примітка / інструкція</label>
+        <input type="text" id="med-note" placeholder="Напр. Запивати склянкою води">
       </div>
     </div>
-
-    <!-- MODE: MEAL -->
-    <div id="med-mode-meal-box" class="card" style="background:var(--surface-alt); padding:12px; display:none;">
-      <div class="form-group">
-        <label>Оберіть прийоми їжі</label>
-        <div id="med-meals-checkboxes" class="chip-group"></div>
-      </div>
-      <div class="form-group" style="margin-bottom:0;">
-        <label>Зміщення у хвилинах відносно їжі</label>
-        <input type="number" id="med-meal-offset" min="-180" max="180" value="-20">
-        <div class="hint">Від'ємне число = <b>до їжі</b> (напр. <code>-30</code>), <code>0</code> = під час їжі, додатне = <b>після їжі</b> (напр. <code>+20</code>).</div>
-      </div>
-    </div>
-
-    <div class="form-group" style="margin-top:12px;">
-      <label>Примітка / інструкція</label>
-      <input type="text" id="med-note" placeholder="Напр. Запивати повною склянкою води">
-    </div>
-
-    <div style="display:flex; gap:10px; margin-top:14px;">
-      <button class="btn btn-primary col" onclick="saveMedToDraft()">Зберегти препарат</button>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveMedToDraft()">Зберегти препарат</button>
       <button class="btn btn-outline" onclick="closeModal('modal-med')">Скасувати</button>
     </div>
   </div>
@@ -596,26 +1000,28 @@
 <div class="modal-backdrop" id="modal-dose">
   <div class="modal">
     <div class="modal-header">
-      <h2>Редагування прийому в графіку</h2>
+      <h2>Редагування прийому</h2>
       <button class="close-btn" onclick="closeModal('modal-dose')">×</button>
     </div>
-    <input type="hidden" id="edit-dose-id">
-    <div id="edit-dose-med-title" style="font-weight:700; margin-bottom:10px;"></div>
-    <div class="form-group">
-      <label>Дата та час прийому</label>
-      <input type="datetime-local" id="edit-dose-time">
+    <div class="modal-body">
+      <input type="hidden" id="edit-dose-id">
+      <div id="edit-dose-med-title" style="font-weight:700; margin-bottom:10px;"></div>
+      <div class="form-group">
+        <label>Дата та час прийому</label>
+        <input type="datetime-local" id="edit-dose-time">
+      </div>
+      <div class="form-group" id="edit-dose-dosage-group">
+        <label>Дозування</label>
+        <input type="text" id="edit-dose-dosage">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Примітка</label>
+        <input type="text" id="edit-dose-note">
+      </div>
     </div>
-    <div class="form-group" id="edit-dose-dosage-group">
-      <label>Дозування</label>
-      <input type="text" id="edit-dose-dosage">
-    </div>
-    <div class="form-group">
-      <label>Примітка</label>
-      <input type="text" id="edit-dose-note">
-    </div>
-    <div class="row">
-      <button class="btn btn-primary col" onclick="saveDoseEdit()">Зберегти зміни</button>
-      <button class="btn btn-outline col" onclick="skipDoseFromModal()">Пропустити прийом</button>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveDoseEdit()">Зберегти</button>
+      <button class="btn btn-outline" onclick="skipDoseFromModal()">Пропустити</button>
     </div>
   </div>
 </div>
@@ -624,20 +1030,22 @@
 <div class="modal-backdrop" id="modal-export">
   <div class="modal">
     <div class="modal-header">
-      <h2>Поділитися курсом лікування</h2>
+      <h2>Поділитися курсом</h2>
       <button class="close-btn" onclick="closeModal('modal-export')">×</button>
     </div>
-    <p class="hint" style="margin-bottom:10px;">
-      Курс експортується <b>без прив'язки до вашого часу їжі</b>. Коли пацієнт завантажить цей курс, програма підставить його індивідуальний графік сніданку/обіду/вечері.
-    </p>
-    <div class="form-group">
-      <label>Текстовий код курсу (можна переслати в месенджер або SMS)</label>
-      <textarea id="export-code-area" rows="5" readonly style="font-family:monospace; font-size:0.82rem;"></textarea>
+    <div class="modal-body">
+      <p class="hint" style="margin-bottom:10px;">
+        Курс експортується <b>без прив'язки до вашого часу їжі</b>. У пацієнта автоматично підставиться його розклад сніданку, обіду та вечері.
+      </p>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Текстовий код курсу</label>
+        <textarea id="export-code-area" rows="5" readonly style="font-family:monospace; font-size:0.8rem;"></textarea>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn btn-success col" onclick="shareExportNative()">📤 Надіслати (Telegram / Viber...)</button>
-      <button class="btn btn-primary col" onclick="copyExportCode()">📋 Копіювати код</button>
-      <button class="btn btn-outline col" onclick="downloadExportFile()">💾 Файл (.json)</button>
+    <div class="modal-footer" style="flex-wrap:wrap;">
+      <button class="btn btn-success" style="flex:1;" onclick="shareExportNative()">Надіслати</button>
+      <button class="btn btn-primary" onclick="copyExportCode()">Копіювати</button>
+      <button class="btn btn-outline" onclick="downloadExportFile()">Файл .json</button>
     </div>
   </div>
 </div>
@@ -646,46 +1054,64 @@
 <div class="modal-backdrop" id="modal-import">
   <div class="modal">
     <div class="modal-header">
-      <h2>Завантажити курс лікування</h2>
+      <h2>Завантажити курс</h2>
       <button class="close-btn" onclick="closeModal('modal-import')">×</button>
     </div>
+    <div class="modal-body">
+      <div id="import-step-1">
+        <div class="form-group">
+          <label>Оберіть файл курсу (.json)</label>
+          <input type="file" id="import-file-input" accept=".json,application/json" onchange="handleImportFile(event)">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Або вставте текстовий код курсу</label>
+          <textarea id="import-code-input" rows="4" placeholder="Вставте сюди отриманий код..."></textarea>
+        </div>
+      </div>
 
-    <div id="import-step-1">
-      <div class="form-group">
-        <label>Оберіть файл курсу (.json)</label>
-        <input type="file" id="import-file-input" accept=".json,application/json" onchange="handleImportFile(event)">
+      <div id="import-step-2" style="display:none;">
+        <div id="import-course-preview" style="background:var(--surface-alt); padding:10px 12px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border-subtle);"></div>
+
+        <div class="form-group">
+          <label>Дата та час початку курсу</label>
+          <input type="datetime-local" id="import-start-time">
+        </div>
+
+        <div id="meal-mapping-section" style="display:none;">
+          <div style="background:var(--warning-light); padding:10px; border-radius:8px; margin-bottom:10px; font-size:0.86rem;">
+            У курсі є прийоми їжі, яких немає у ваших налаштуваннях. Зіставте їх або додайте як нові:
+          </div>
+          <div id="meal-mapping-list"></div>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Або вставте текстовий код курсу</label>
-        <textarea id="import-code-input" rows="4" placeholder="Вставте сюди отриманий код..."></textarea>
-      </div>
+    </div>
+    <div class="modal-footer" id="import-footer-1">
       <button class="btn btn-primary btn-block" onclick="parseImportData()">Далі →</button>
     </div>
-
-    <div id="import-step-2" style="display:none;">
-      <div id="import-course-preview" style="background:var(--surface-alt); padding:12px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border-subtle);"></div>
-
-      <div class="form-group">
-        <label>Дата та час початку курсу для пацієнта</label>
-        <input type="datetime-local" id="import-start-time">
-      </div>
-
-      <div id="meal-mapping-section" style="display:none;">
-        <div style="background:var(--warning-light); padding:10px; border-radius:8px; margin-bottom:10px; font-size:0.9rem;">
-          ⚠️ У курсі є прийоми їжі, яких немає у ваших налаштуваннях. Оберіть для кожного: <b>зіставити з вашим</b> або <b>додати як новий</b> у ваші налаштування.
-        </div>
-        <div id="meal-mapping-list"></div>
-      </div>
-
-      <div class="row" style="margin-top:14px;">
-        <button class="btn btn-success col" onclick="finalizeImport()">✅ Підтвердити та побудувати графік</button>
-        <button class="btn btn-outline" onclick="resetImportModal()">Назад</button>
-      </div>
+    <div class="modal-footer" id="import-footer-2" style="display:none;">
+      <button class="btn btn-success" style="flex:1;" onclick="finalizeImport()">Побудувати графік</button>
+      <button class="btn btn-outline" onclick="resetImportModal()">Назад</button>
     </div>
   </div>
 </div>
 
 <script>
+/* ================= SVG ICONS LIBRARY ================= */
+const ICONS = {
+  check: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  edit: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+  calendar: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  share: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  undo: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+  utensils: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+  info: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  clock: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  clipboard: '<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>',
+  pillLarge: '<svg class="svg-icon svg-icon-xl" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
+  checkCircleLarge: '<svg class="svg-icon svg-icon-xl" style="color:var(--success);" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+};
+
 /* ================= CAPACITOR NATIVE BRIDGE ================= */
 const Cap = window.Capacitor || null;
 const LocalNotifications = Cap?.Plugins?.LocalNotifications || null;
@@ -697,7 +1123,7 @@ const STORAGE_KEY = 'medtracker_v1_state';
 
 const DEFAULT_STATE = {
   settings: {
-    theme: 'auto', // 'auto' | 'light' | 'dark'
+    theme: 'auto',
     meals: [
       { id: 'm_breakfast', name: 'Сніданок', time: '07:30' },
       { id: 'm_lunch', name: 'Обід', time: '13:00' },
@@ -805,15 +1231,15 @@ async function initNativeNotifications() {
         {
           id: 'MED_DOSE_ACTIONS',
           actions: [
-            { id: 'confirm_taken', title: '✅ Прийнято' },
-            { id: 'snooze_dose', title: '⏰ Нагадати пізніше' }
+            { id: 'confirm_taken', title: 'Прийнято' },
+            { id: 'snooze_dose', title: 'Нагадати пізніше' }
           ]
         },
         {
           id: 'MEAL_DOSE_ACTIONS',
           actions: [
-            { id: 'confirm_taken', title: '🍽️ Поїв' },
-            { id: 'snooze_dose', title: '⏰ Пізніше' }
+            { id: 'confirm_taken', title: 'Поїв' },
+            { id: 'snooze_dose', title: 'Пізніше' }
           ]
         }
       ]
@@ -858,13 +1284,12 @@ async function syncNativeNotifications() {
 
     for (const d of state.doses) {
       if (d.status !== 'pending') continue;
-      if (toSchedule.length >= 60) break; // Android alarm pool safety cap
+      if (toSchedule.length >= 60) break;
 
       const isMeal = d.type === 'meal';
       const actionTypeId = isMeal ? 'MEAL_DOSE_ACTIONS' : 'MED_DOSE_ACTIONS';
-      const titleMain = isMeal ? `🍽️ ${d.medName}` : `💊 #${d.order} ${d.medName} — ${d.dosage}`;
+      const titleMain = isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`;
 
-      // 1. Pre-warning notification
       if (warnMs > 0 && d.scheduledAt - warnMs > now + 2000) {
         toSchedule.push({
           id: stringToIntId(d.id + '_warn'),
@@ -876,7 +1301,6 @@ async function syncNativeNotifications() {
         });
       }
 
-      // 2. Main due notification
       if (d.scheduledAt > now + 2000) {
         toSchedule.push({
           id: stringToIntId(d.id + '_main'),
@@ -888,7 +1312,6 @@ async function syncNativeNotifications() {
         });
       }
 
-      // 3. Repeat reminders
       if (repeatEnabled) {
         for (let r = 1; r <= repeatMax; r++) {
           const repTs = d.scheduledAt + r * repeatMs;
@@ -937,12 +1360,12 @@ function formatDateBadge(ts) {
   targetDay.setHours(0, 0, 0, 0);
 
   const diffDays = Math.round((targetDay.getTime() - today.getTime()) / 86400000);
-  const shortDate = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const shortDate = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' });
   const weekday = d.toLocaleDateString('uk-UA', { weekday: 'short' });
 
-  if (diffDays === 0) return `Сьогодні, ${shortDate}`;
-  if (diffDays === 1) return `Завтра, ${shortDate}`;
-  if (diffDays === -1) return `Вчора, ${shortDate}`;
+  if (diffDays === 0) return `${shortDate}, Сьогодні`;
+  if (diffDays === 1) return `${shortDate}, Завтра`;
+  if (diffDays === -1) return `${shortDate}, Вчора`;
   return `${shortDate} (${weekday})`;
 }
 
@@ -956,7 +1379,7 @@ function formatDuration(startTs, endTs) {
   const totalHours = Math.round(diffMs / 3600000);
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
-  if (days === 0 && hours === 0) return 'менше 1 години';
+  if (days === 0 && hours === 0) return 'менше 1 год';
   let parts = [];
   if (days > 0) parts.push(`${days} діб`);
   if (hours > 0) parts.push(`${hours} год`);
@@ -1205,8 +1628,8 @@ function renderDoseCardHtml(dose, now, showCourseSubtitle = false) {
   if (dose.status === 'taken') {
     statusClass = 'status-taken';
     badgeHtml = isMeal
-      ? `<span class="badge badge-taken">✓ Поїв о ${formatTime(dose.takenAt)}</span>`
-      : `<span class="badge badge-taken">✓ Прийнято о ${formatTime(dose.takenAt)}</span>`;
+      ? `<span class="badge badge-taken">${ICONS.check} Поїв о ${formatTime(dose.takenAt)}</span>`
+      : `<span class="badge badge-taken">${ICONS.check} Прийнято о ${formatTime(dose.takenAt)}</span>`;
   } else if (dose.status === 'skipped') {
     statusClass = 'status-skipped';
     badgeHtml = `<span class="badge badge-skipped">Пропущено</span>`;
@@ -1223,33 +1646,31 @@ function renderDoseCardHtml(dose, now, showCourseSubtitle = false) {
   }
 
   const titleHtml = isMeal
-    ? `🍽️ ${escapeHtml(dose.medName)}`
-    : `<span class="dose-order" title="Порядок прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>`;
+    ? `<span style="display:inline-flex; align-items:center; gap:6px;">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
+    : `<span class="dose-order" title="Черговість прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>`;
 
   const confirmBtnHtml = isMeal
-    ? `<button class="btn btn-meal btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">🍽️ Поїв</button>`
-    : `<button class="btn btn-success btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">✅ Прийнято</button>`;
+    ? `<button class="btn btn-meal btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">${ICONS.utensils}<span>Поїв</span></button>`
+    : `<button class="btn btn-success btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">${ICONS.check}<span>Прийнято</span></button>`;
 
   return `
     <div class="dose-card ${statusClass}">
-      <div class="dose-top">
-        <div>
-          <div class="dose-datetime-row">
-            <span class="dose-time">${formatTime(dose.scheduledAt)}</span>
-            <span class="dose-date-chip">📅 ${formatDateBadge(dose.scheduledAt)}</span>
-          </div>
-          <div class="dose-med">${titleHtml}</div>
-          ${showCourseSubtitle ? `<div class="dose-meta">Курс: ${escapeHtml(dose.courseName)}</div>` : ''}
-          ${dose.note ? `<div class="dose-meta" style="margin-top:3px;">ℹ️ ${escapeHtml(dose.note)}</div>` : ''}
+      <div class="dose-top-line">
+        <div class="dose-time-group">
+          <span class="dose-time">${formatTime(dose.scheduledAt)}</span>
+          <span class="dose-date-chip">${formatDateBadge(dose.scheduledAt)}</span>
         </div>
         <div>${badgeHtml}</div>
       </div>
+      <div class="dose-med">${titleHtml}</div>
+      ${showCourseSubtitle ? `<div class="hint">Курс: ${escapeHtml(dose.courseName)}</div>` : ''}
+      ${dose.note ? `<div class="dose-note-line">${ICONS.info}<span>${escapeHtml(dose.note)}</span></div>` : ''}
       <div class="dose-actions">
         ${dose.status === 'pending' ? `
           ${confirmBtnHtml}
-          <button class="btn btn-outline btn-sm" onclick="openDoseModal('${dose.id}')">✏️ Змінити</button>
+          <button class="btn btn-outline btn-sm" onclick="openDoseModal('${dose.id}')">${ICONS.edit}<span>Змінити</span></button>
         ` : `
-          <button class="btn btn-outline btn-sm" onclick="revertDoseToPending('${dose.id}')">↩️ Повернути в очікування</button>
+          <button class="btn btn-outline btn-sm" onclick="revertDoseToPending('${dose.id}')">${ICONS.undo}<span>Повернути в очікування</span></button>
         `}
       </div>
     </div>`;
@@ -1274,26 +1695,26 @@ function renderSchedule() {
     courseBar.style.display = 'none';
     container.innerHTML = `
       <div class="card empty-state">
-        <div style="font-size:2.2rem; margin-bottom:8px;">💊</div>
+        ${ICONS.pillLarge}
         <div><b>Немає обраного курсу лікування</b></div>
-        <div class="hint" style="margin-top:4px;">Перейдіть у вкладку «Курси», створіть або завантажте курс і натисніть кнопку «Графік».</div>
+        <div class="hint">Перейдіть у вкладку «Курси», створіть або завантажте курс і натисніть «Графік».</div>
       </div>`;
     return;
   }
 
   courseBar.style.display = 'flex';
   const selectorHtml = state.courses.length > 1
-    ? `<select style="width:auto; max-width:260px; padding:6px 10px; font-size:0.92rem; font-weight:700; color:var(--primary);" onchange="openCourseSchedule(this.value)">
-        ${state.courses.map(c => `<option value="${c.id}" ${c.id === activeCourse.id ? 'selected' : ''}>📋 ${escapeHtml(c.name)}</option>`).join('')}
+    ? `<select class="course-switcher-select" onchange="openCourseSchedule(this.value)">
+        ${state.courses.map(c => `<option value="${c.id}" ${c.id === activeCourse.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
        </select>`
-    : `<div class="active-course-title">📋 Курс: ${escapeHtml(activeCourse.name)}</div>`;
+    : `<div class="active-course-title">${escapeHtml(activeCourse.name)}</div>`;
 
   courseBar.innerHTML = `
-    <div>
-      <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Поточний графік курсу</div>
+    <div class="active-course-info">
+      <span style="color:var(--primary); display:flex;">${ICONS.clipboard}</span>
       ${selectorHtml}
     </div>
-    <button class="btn btn-sm btn-outline" onclick="switchTab('courses', document.querySelectorAll('nav.bottom-nav button')[1])">Усі курси (${state.courses.length})</button>
+    <button class="btn btn-sm btn-outline" style="flex-shrink:0;" onclick="switchTab('courses', document.querySelectorAll('nav.bottom-nav button')[1])">Курси (${state.courses.length})</button>
   `;
 
   let list = state.doses.filter(d => d.courseId === activeCourse.id);
@@ -1310,15 +1731,15 @@ function renderSchedule() {
   if (list.length === 0) {
     const emptyMsgs = {
       today: 'На сьогодні в цьому курсі прийомів немає',
-      upcoming: 'Усі заплановані прийоми в цьому курсі вже виконано або пропущено',
+      upcoming: 'Усі заплановані прийоми в цьому курсі вже виконано',
       all: 'У цьому курсі ще немає запланованих прийомів',
       taken: 'У цьому курсі ще немає прийнятих прийомів'
     };
     container.innerHTML = `
       <div class="card empty-state">
-        <div style="font-size:2.2rem; margin-bottom:8px;">${scheduleFilter === 'taken' ? '📋' : '✅'}</div>
+        ${ICONS.checkCircleLarge}
         <div><b>${emptyMsgs[scheduleFilter] || 'Записів немає'}</b></div>
-        <div class="hint" style="margin-top:4px;">Перемкніть вкладку фільтра вище («Сьогодні», «Актуальні», «Увесь графік курсу», «Історія прийнятих»), щоб переглянути інші записи.</div>
+        <div class="hint">Оберіть іншу вкладку фільтра вище, щоб переглянути записи курсу.</div>
       </div>`;
     return;
   }
@@ -1344,9 +1765,9 @@ function renderCourses() {
   if (state.courses.length === 0) {
     container.innerHTML = `
       <div class="card empty-state">
-        <div style="font-size:2.2rem; margin-bottom:8px;">📋</div>
+        ${ICONS.pillLarge}
         <div><b>Активних курсів ще немає</b></div>
-        <div class="hint" style="margin-top:4px;">Натисніть «+ Новий курс лікування» або завантажте курс, переданий лікарем чи родичами.</div>
+        <div class="hint">Натисніть «Новий курс» або завантажте курс, переданий лікарем чи родичами.</div>
       </div>`;
     return;
   }
@@ -1369,12 +1790,12 @@ function renderCourses() {
       const isCompleted = medTotal > 0 && medTaken >= medTotal;
 
       const medBadge = isCompleted
-        ? `<span class="badge badge-taken">✓ ${medTaken} / ${medTotal}</span>`
-        : `<span class="badge badge-pending">${medTaken} / ${medTotal}</span>`;
+        ? `<span class="badge badge-taken">${ICONS.check} ${medTaken}/${medTotal}</span>`
+        : `<span class="badge badge-pending">${medTaken}/${medTotal}</span>`;
 
       return `
         <li class="course-med-progress-row ${isCompleted ? 'completed' : ''}">
-          <div style="flex:1;">
+          <div style="flex:1; min-width:0;">
             <div><b>#${m.order} ${escapeHtml(m.name)}</b> — ${escapeHtml(m.dosage)}</div>
             <div class="hint">${describeMedRule(m)}</div>
           </div>
@@ -1385,23 +1806,28 @@ function renderCourses() {
     return `
       <div class="card ${isCurrent ? 'active-course-card' : ''}">
         <div class="card-title">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="card-title-left">
             <span>${escapeHtml(c.name)}</span>
             ${isCurrent ? `<span class="badge badge-active-course">На графіку</span>` : ''}
           </div>
-          <span class="badge badge-pending">Всього: ${totalTakenCount} / ${cActiveMedDoses.length}</span>
+          <span class="badge badge-pending">Прийнято: ${totalTakenCount} / ${cActiveMedDoses.length}</span>
         </div>
-        <div class="dose-meta" style="margin-bottom:10px;">
-          <div>🗓️ Початок: <b>${formatDateTime(startTs)}</b></div>
-          ${endTs ? `<div>🏁 Останній прийом ліків: <b>${formatDateTime(endTs)}</b></div>` : ''}
-          <div>⏱️ Розрахункова тривалість курсу: <b>${durationText}</b></div>
+        <div class="course-meta-compact">
+          <div class="course-meta-line">
+            ${ICONS.calendar}
+            <span><b>${formatDateTime(startTs)}</b>${endTs ? ` → <b>${formatDateTime(endTs)}</b>` : ''}</span>
+          </div>
+          <div class="course-meta-line">
+            ${ICONS.clock}
+            <span>Тривалість: <b>${durationText}</b></span>
+          </div>
         </div>
         <ul class="course-meds-progress-list">${medsSummary}</ul>
-        <div class="row">
-          <button class="btn btn-success btn-sm col" onclick="openCourseSchedule('${c.id}')">📅 Графік</button>
-          <button class="btn btn-primary btn-sm col" onclick="openExportModal('${c.id}')">📤 Поділитися</button>
-          <button class="btn btn-outline btn-sm col" onclick="openCourseModal('${c.id}')">✏️ Редагувати</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.id}')">🗑️</button>
+        <div class="course-card-actions">
+          <button class="btn btn-success btn-sm btn-action-grow" onclick="openCourseSchedule('${c.id}')">${ICONS.calendar}<span>Графік</span></button>
+          <button class="btn btn-primary btn-sm btn-action-grow" onclick="openExportModal('${c.id}')">${ICONS.share}<span>Поділитися</span></button>
+          <button class="btn btn-outline btn-sm btn-icon-only" title="Редагувати" onclick="openCourseModal('${c.id}')">${ICONS.edit}</button>
+          <button class="btn btn-danger btn-sm btn-icon-only" title="Видалити" onclick="deleteCourse('${c.id}')">${ICONS.trash}</button>
         </div>
       </div>`;
   }).join('');
@@ -1412,12 +1838,10 @@ function renderSettings() {
 
   const mealsList = document.getElementById('meals-list');
   mealsList.innerHTML = state.settings.meals.map((m, idx) => `
-    <div class="row" style="align-items:center; margin-bottom:8px; background:var(--surface-alt); padding:8px 10px; border-radius:8px; border:1px solid var(--border-subtle);">
-      <div class="col" style="font-weight:600;">${escapeHtml(m.name)}</div>
-      <div style="width:125px;">
-        <input type="time" value="${m.time}" onchange="updateMealTime(${idx}, this.value)">
-      </div>
-      <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="removeMeal(${idx})">✕</button>
+    <div class="meal-setting-row">
+      <div class="meal-setting-name">${escapeHtml(m.name)}</div>
+      <input type="time" class="meal-setting-time" value="${m.time}" onchange="updateMealTime(${idx}, this.value)">
+      <button class="btn btn-sm btn-outline btn-icon-only" style="color:var(--danger); height:36px;" onclick="removeMeal(${idx})">✕</button>
     </div>
   `).join('');
 
@@ -1446,7 +1870,7 @@ function handleCustomAudioUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) {
-    alert('Файл завеликий для локального сховища (макс. 2 МБ). Оберіть коротший рінгтон.');
+    alert('Файл завеликий (макс. 2 МБ). Оберіть коротший рінгтон.');
     event.target.value = '';
     return;
   }
@@ -1538,19 +1962,19 @@ function openCourseModal(courseId = null) {
 function renderDraftMeds() {
   const box = document.getElementById('course-meds-list');
   if (draftMeds.length === 0) {
-    box.innerHTML = `<div class="hint" style="padding:12px; background:var(--surface-alt); border-radius:8px; text-align:center;">Поки не додано жодного препарату. Натисніть «+ Додати препарат».</div>`;
+    box.innerHTML = `<div class="hint" style="padding:12px; background:var(--surface-alt); border-radius:8px; text-align:center;">Поки не додано жодного препарату. Натисніть «+ Додати».</div>`;
     return;
   }
   box.innerHTML = draftMeds.map((m, idx) => `
     <div class="med-item-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-        <div>
+        <div style="flex:1; min-width:0;">
           <div><b>#${m.order} ${escapeHtml(m.name)}</b> — ${escapeHtml(m.dosage)}</div>
           <div class="hint">${describeMedRule(m)}</div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm btn-outline" onclick="openMedForm(${idx})">✏️</button>
-          <button class="btn btn-sm btn-outline" style="color:var(--danger);" onclick="removeDraftMed(${idx})">✕</button>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button class="btn btn-sm btn-outline btn-icon-only" onclick="openMedForm(${idx})">${ICONS.edit}</button>
+          <button class="btn btn-sm btn-outline btn-icon-only" style="color:var(--danger);" onclick="removeDraftMed(${idx})">✕</button>
         </div>
       </div>
     </div>`).join('');
@@ -1584,11 +2008,11 @@ function openMedForm(idx = -1) {
     mealBox.innerHTML = state.settings.meals.map(meal => `
       <label class="chip-label">
         <input type="checkbox" value="${escapeHtml(meal.name)}" ${(m.mealNames || []).includes(meal.name) ? 'checked' : ''}>
-        ${escapeHtml(meal.name)} (${meal.time})
+        <span>${escapeHtml(meal.name)} (${meal.time})</span>
       </label>
     `).join('');
   } else {
-    document.getElementById('med-modal-title').textContent = 'Додати препарат у курс';
+    document.getElementById('med-modal-title').textContent = 'Додати препарат';
     document.getElementById('med-name').value = '';
     document.getElementById('med-dosage').value = '1 табл.';
     document.getElementById('med-count').value = 10;
@@ -1605,7 +2029,7 @@ function openMedForm(idx = -1) {
     mealBox.innerHTML = state.settings.meals.map((meal, i) => `
       <label class="chip-label">
         <input type="checkbox" value="${escapeHtml(meal.name)}" ${i === 0 ? 'checked' : ''}>
-        ${escapeHtml(meal.name)} (${meal.time})
+        <span>${escapeHtml(meal.name)} (${meal.time})</span>
       </label>
     `).join('');
   }
@@ -1897,6 +2321,8 @@ function resetImportModal() {
   document.getElementById('import-code-input').value = '';
   document.getElementById('import-step-1').style.display = 'block';
   document.getElementById('import-step-2').style.display = 'none';
+  document.getElementById('import-footer-1').style.display = 'flex';
+  document.getElementById('import-footer-2').style.display = 'none';
 }
 
 function handleImportFile(event) {
@@ -1932,13 +2358,13 @@ function parseImportData() {
     <div class="preview-med-item">
       <div style="font-weight:700;">#${m.order || idx + 1} ${escapeHtml(m.name)} — <span style="color:var(--primary);">${escapeHtml(m.dosage)}</span></div>
       <div class="hint">${describeMedRule(m)}</div>
-      ${m.note ? `<div class="hint" style="margin-top:2px;">ℹ️ ${escapeHtml(m.note)}</div>` : ''}
+      ${m.note ? `<div class="hint" style="margin-top:2px;">${escapeHtml(m.note)}</div>` : ''}
     </div>
   `).join('');
 
   document.getElementById('import-course-preview').innerHTML = `
-    <div style="font-size:1.05rem; font-weight:700; margin-bottom:4px;">📋 Вміст курсу: «${escapeHtml(courseData.name)}»</div>
-    <div class="hint" style="margin-bottom:6px;">Усього призначень: <b>${courseData.meds.length}</b>. Перевірте склад курсу перед додаванням:</div>
+    <div style="font-size:1rem; font-weight:700; margin-bottom:4px;">Курс: «${escapeHtml(courseData.name)}»</div>
+    <div class="hint" style="margin-bottom:6px;">Призначень у курсі: <b>${courseData.meds.length}</b></div>
     ${medsPreviewHtml}
   `;
 
@@ -1968,13 +2394,13 @@ function parseImportData() {
 
     mapList.innerHTML = [...unknownMeals].map((uName, i) => `
       <div class="med-item-box" data-unknown-meal="${escapeHtml(uName)}">
-        <div style="font-weight:700; margin-bottom:6px;">Невідомий прийом їжі: «${escapeHtml(uName)}»</div>
+        <div style="font-weight:700; margin-bottom:6px;">Прийом їжі: «${escapeHtml(uName)}»</div>
         <select class="meal-map-action" onchange="toggleNewMealTimeInput(this, ${i})">
           ${localOptions}
-          <option value="create">➕ Додати «${escapeHtml(uName)}» у мої налаштування</option>
+          <option value="create">Додати «${escapeHtml(uName)}» у мої налаштування</option>
         </select>
         <div id="new-map-time-box-${i}" style="display:none; margin-top:8px;">
-          <label>Вкажіть ваш час для «${escapeHtml(uName)}»:</label>
+          <label>Ваш час для «${escapeHtml(uName)}»:</label>
           <input type="time" class="meal-map-new-time" value="10:30">
         </div>
       </div>
@@ -1986,6 +2412,8 @@ function parseImportData() {
 
   document.getElementById('import-step-1').style.display = 'none';
   document.getElementById('import-step-2').style.display = 'block';
+  document.getElementById('import-footer-1').style.display = 'none';
+  document.getElementById('import-footer-2').style.display = 'flex';
 }
 
 function toggleNewMealTimeInput(selectEl, idx) {
@@ -2094,7 +2522,7 @@ async function triggerTestSound() {
   playRingtone();
   showAlarmBanner(
     'ТЕСТОВИЙ СИГНАЛ',
-    'Перевірка обраної мелодії та шторки нагадувань',
+    'Перевірка мелодії та сповіщень',
     'Так виглядатиме і звучатиме нагадування, коли настане час приймати ліки.',
     null
   );
@@ -2104,7 +2532,7 @@ async function triggerTestSound() {
       await LocalNotifications.schedule({
         notifications: [{
           id: 999999,
-          title: '🔔 Тест нагадування МедГрафік',
+          title: 'Тест нагадування МедГрафік',
           body: 'Системні сповіщення у шторці Android працюють коректно!',
           schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true }
         }]
@@ -2120,10 +2548,10 @@ function showAlarmBanner(badgeText, title, body, doseId, isMeal = false) {
   const act = document.getElementById('alarm-actions');
   if (doseId) {
     const btnClass = isMeal ? 'btn-meal' : 'btn-success';
-    const btnLabel = isMeal ? '🍽️ Поїв' : '✅ Прийнято';
+    const btnLabel = isMeal ? 'Поїв' : 'Прийнято';
     act.innerHTML = `
       <button class="btn ${btnClass} btn-sm" style="flex:1;" onclick="markDoseTaken('${doseId}')">${btnLabel}</button>
-      <button class="btn btn-outline btn-sm" style="background:#374151; color:#fff; border:none;" onclick="openCourseByDose('${doseId}')">📅 Відкрити курс</button>
+      <button class="btn btn-outline btn-sm" style="background:#374151; color:#fff; border:none;" onclick="openCourseByDose('${doseId}')">Курс</button>
       <button class="btn btn-outline btn-sm" style="background:#374151; color:#fff; border:none;" onclick="dismissAlarmBanner()">Пізніше</button>
     `;
   } else {
@@ -2162,7 +2590,7 @@ function checkAlarmsTick() {
       playRingtone();
       showAlarmBanner(
         `ПОПЕРЕДЖЕННЯ ЗА ${state.settings.warnMinutes} ХВ (${d.courseName})`,
-        isMeal ? `🍽️ ${d.medName}` : `${d.medName} — ${d.dosage}`,
+        isMeal ? d.medName : `${d.medName} — ${d.dosage}`,
         `${isMeal ? 'Прийом їжі' : 'Прийом'} заплановано на ${formatTime(d.scheduledAt)}. ${d.note || ''}`,
         d.id,
         isMeal
@@ -2176,7 +2604,7 @@ function checkAlarmsTick() {
       playRingtone();
       showAlarmBanner(
         `${isMeal ? 'ЧАС ПРИЙОМУ ЇЖІ' : 'ЧАС ПРИЙОМУ ЛІКІВ'} (${d.courseName})`,
-        isMeal ? `🍽️ ${d.medName}` : `#${d.order} ${d.medName} — ${d.dosage}`,
+        isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`,
         `За графіком о ${formatTime(d.scheduledAt)}. ${d.note || ''}`,
         d.id,
         isMeal
@@ -2197,7 +2625,7 @@ function checkAlarmsTick() {
       playRingtone();
       showAlarmBanner(
         `ПОВТОРНЕ НАГАДУВАННЯ (${d.repeatCount}/${state.settings.repeatMax}) — ${d.courseName}`,
-        isMeal ? `🍽️ ${d.medName}` : `#${d.order} ${d.medName} — ${d.dosage}`,
+        isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`,
         `${isMeal ? 'Прийом їжі' : 'Прийом'} о ${formatTime(d.scheduledAt)} ще не відмічено!`,
         d.id,
         isMeal
