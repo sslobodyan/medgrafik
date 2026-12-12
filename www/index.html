@@ -767,7 +767,7 @@
         <button class="btn btn-sm btn-primary" id="flt-today" onclick="setScheduleFilter('today')">Сьогодні</button>
         <button class="btn btn-sm btn-outline" id="flt-upcoming" onclick="setScheduleFilter('upcoming')">Актуальні</button>
         <button class="btn btn-sm btn-outline" id="flt-all" onclick="setScheduleFilter('all')">Увесь графік</button>
-        <button class="btn btn-sm btn-outline" id="flt-taken" onclick="setScheduleFilter('taken')">Історія</button>
+        <button class="btn btn-sm btn-outline" id="flt-taken" onclick="setScheduleFilter('taken')">Виконані</button>
       </div>
     </div>
     <div id="schedule-container"></div>
@@ -844,9 +844,13 @@
       </div>
 
       <div class="form-group">
-        <label class="chip-label" style="width:100%;">
+        <label class="chip-label" style="width:100%; margin-bottom:8px;">
+          <input type="checkbox" id="set-show-meals" checked onchange="onShowMealsToggle()">
+          <span>Показувати прийоми їжі у графіку (якщо до них прив'язані ліки)</span>
+        </label>
+        <label class="chip-label" id="remind-meals-chip" style="width:100%;">
           <input type="checkbox" id="set-remind-meals" checked>
-          <span>Нагадувати про прийом їжі, якщо до нього прив'язані ліки</span>
+          <span>Нагадувати звуком та сповіщенням про прийом їжі</span>
         </label>
       </div>
 
@@ -1328,6 +1332,7 @@ const DEFAULT_STATE = {
       { id: 'm_snack', name: 'Полуденок', time: '16:00' },
       { id: 'm_dinner', name: 'Вечеря', time: '19:00' }
     ],
+    showMeals: true,
     remindMeals: true,
     ringtone: 'chime',
     customRingtoneData: null,
@@ -1501,6 +1506,7 @@ async function syncNativeNotifications() {
       if (toSchedule.length >= 60) break;
       const first = slotDoses[0];
       const hasMed = slotDoses.some(x => (x.type || 'med') === 'med');
+      if (!hasMed && state.settings.remindMeals === false) continue;
       const actionTypeId = hasMed ? 'MED_DOSE_ACTIONS' : 'MEAL_DOSE_ACTIONS';
       const itemsSummary = slotDoses.map(x =>
         x.type === 'meal' ? x.medName : `#${x.order} ${x.medName} (${x.dosage})`
@@ -1756,7 +1762,7 @@ function generateDosesForCourse(course, preservePast = false) {
         lastNotifiedAt: null
       });
 
-      if (state.settings.remindMeals && occ.mealTs && occ.mealName) {
+      if (state.settings.showMeals !== false && occ.mealTs && occ.mealName) {
         const alreadyKeptMeal = keptDoses.some(kd => kd.type === 'meal' && kd.mealName === occ.mealName && Math.abs(kd.scheduledAt - occ.mealTs) < 60000);
         if (!alreadyKeptMeal) {
           const mKey = `${occ.mealTs}_${occ.mealName.toLowerCase()}`;
@@ -2015,7 +2021,7 @@ function renderSchedule() {
       today: 'На сьогодні в цьому курсі прийомів немає',
       upcoming: 'Усі заплановані прийоми в цьому курсі вже виконано',
       all: 'У цьому курсі ще немає запланованих прийомів',
-      taken: 'У цьому курсі ще немає прийнятих прийомів'
+      taken: 'У цьому курсі ще немає виконаних прийомів'
     };
     container.innerHTML = `
       <div class="card empty-state">
@@ -2169,7 +2175,9 @@ function renderSettings() {
     </div>
   `).join('');
 
+  document.getElementById('set-show-meals').checked = state.settings.showMeals !== false;
   document.getElementById('set-remind-meals').checked = state.settings.remindMeals !== false;
+  onShowMealsToggle();
   document.getElementById('set-ringtone').value = state.settings.ringtone || 'chime';
   onRingtoneSelectChange();
   if (state.settings.customRingtoneName) {
@@ -2241,16 +2249,26 @@ function removeMeal(idx) {
   renderSettings();
 }
 
+function onShowMealsToggle() {
+  const show = document.getElementById('set-show-meals').checked;
+  const remindCb = document.getElementById('set-remind-meals');
+  const remindChip = document.getElementById('remind-meals-chip');
+  remindCb.disabled = !show;
+  if (!show) remindCb.checked = false;
+  remindChip.style.opacity = show ? '1' : '0.5';
+}
+
 function toggleRepeatFields() {
   const on = document.getElementById('set-repeat-enabled').checked;
   document.getElementById('repeat-fields').style.display = on ? 'flex' : 'none';
 }
 
 function saveSettings() {
-  const prevRemindMeals = state.settings.remindMeals !== false;
+  const prevShowMeals = state.settings.showMeals !== false;
   state.settings.theme = document.getElementById('set-theme').value;
   applyTheme();
-  state.settings.remindMeals = document.getElementById('set-remind-meals').checked;
+  state.settings.showMeals = document.getElementById('set-show-meals').checked;
+  state.settings.remindMeals = state.settings.showMeals && document.getElementById('set-remind-meals').checked;
   state.settings.ringtone = document.getElementById('set-ringtone').value;
   state.settings.warnMinutes = Math.max(0, parseInt(document.getElementById('set-warn-min').value, 10) || 0);
   state.settings.repeatEnabled = document.getElementById('set-repeat-enabled').checked;
@@ -2262,7 +2280,7 @@ function saveSettings() {
   state.settings.alertGuardianOnMiss = document.getElementById('set-alert-guardian').checked;
   saveState();
 
-  if (prevRemindMeals !== state.settings.remindMeals) {
+  if (prevShowMeals !== state.settings.showMeals) {
     state.courses.forEach(c => generateDosesForCourse(c, true));
   } else {
     syncNativeNotifications();
@@ -3018,6 +3036,7 @@ function checkAlarmsTick() {
   for (const [, slotDoses] of pendingSlots.entries()) {
     const first = slotDoses[0];
     const hasMed = slotDoses.some(x => (x.type || 'med') === 'med');
+    if (!hasMed && state.settings.remindMeals === false) continue;
     const summaryTitle = slotDoses.length > 1
       ? `${slotDoses.length} подій на ${formatTime(first.scheduledAt)}`
       : (first.type === 'meal' ? first.medName : `#${first.order} ${first.medName} — ${first.dosage}`);
