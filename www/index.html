@@ -366,28 +366,65 @@
     background: var(--card-completed-bg);
     border-color: var(--card-completed-border);
   }
-  .course-card-actions {
+  .course-card-actions-grid {
     display: flex;
-    gap: 6px;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .course-card-actions-row {
+    display: flex;
+    gap: 8px;
     align-items: center;
   }
-  .course-card-actions .btn-action-grow {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 6px;
-    font-size: 0.84rem;
+  .course-card-actions-row.secondary-row {
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-subtle);
   }
 
-  /* Schedule Items */
-  .date-divider {
-    font-weight: 700;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    margin: 14px 0 8px;
-    padding-bottom: 4px;
-    border-bottom: 1.5px solid var(--border-subtle);
-    text-transform: capitalize;
+  /* Day Group Container */
+  .day-group {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
   }
+  .day-group.day-group-today {
+    border-color: var(--primary);
+    border-left: 5px solid var(--primary);
+    background: var(--surface-hover);
+  }
+  .day-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 10px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+  .day-group-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text);
+    text-transform: capitalize;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .day-group-today .day-group-title {
+    color: var(--primary);
+  }
+  .day-group-items > .dose-card:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Schedule Slot Items (Combined Concurrent Events) */
   .dose-card {
     background: var(--surface);
     border-radius: var(--radius);
@@ -401,6 +438,45 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  .slot-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slot-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+  }
+  .slot-item-row.item-taken {
+    background: var(--card-completed-bg);
+    border-color: var(--card-completed-border);
+    opacity: 0.88;
+  }
+  .slot-item-row.item-skipped {
+    opacity: 0.55;
+  }
+  .slot-item-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .slot-item-controls {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .btn-mini {
+    padding: 5px 8px;
+    font-size: 0.8rem;
+    border-radius: 7px;
+    min-height: 32px;
   }
   .dose-card.type-meal { border-left-color: var(--meal); background: var(--card-meal-bg); }
   .dose-card.status-due { border-left-color: var(--warning); background: var(--card-due-bg); }
@@ -1044,7 +1120,12 @@
             <input type="time" id="med-add-time-input" value="08:00" style="flex:1;">
             <button type="button" class="btn btn-sm btn-primary" style="height:40px;" onclick="addFixedTimeTag()">+ Додати час</button>
           </div>
-          <div id="med-fixed-times-tags" class="chip-group"></div>
+          <div id="med-fixed-times-tags" class="chip-group" style="margin-bottom:10px;"></div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Повторювати через (діб)</label>
+            <input type="number" id="med-time-day-step" min="1" max="365" value="1">
+            <div class="hint"><code>1</code> — щодня, <code>2</code> — через добу, <code>3</code> — раз на 3 доби.</div>
+          </div>
         </div>
 
         <div id="time-interval-box" style="display:none;">
@@ -1060,11 +1141,17 @@
           <label>Оберіть прийоми їжі</label>
           <div id="med-meals-checkboxes" class="chip-group"></div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Зміщення у хвилинах відносно їжі</label>
-          <input type="number" id="med-meal-offset" min="-180" max="180" value="-20">
-          <div class="hint">Від'ємне = <b>до їжі</b> (<code>-30</code>), <code>0</code> = під час їжі, додатне = <b>після їжі</b> (<code>+20</code>).</div>
+        <div class="row-align-bottom">
+          <div class="col">
+            <label>Зміщення від їжі (хв)</label>
+            <input type="number" id="med-meal-offset" min="-180" max="180" value="-20">
+          </div>
+          <div class="col">
+            <label>Повторювати через (діб)</label>
+            <input type="number" id="med-meal-day-step" min="1" max="365" value="1">
+          </div>
         </div>
+        <div class="hint" style="margin-top:4px;">Зміщення: <code>-30</code> = до їжі, <code>0</code> = під час, <code>+20</code> = після. Повтор: <code>1</code> = щодня, <code>2</code> = через добу.</div>
       </div>
 
       <div class="form-group" style="margin-top:10px; margin-bottom:0;">
@@ -1174,6 +1261,25 @@
     <div class="modal-footer" id="import-footer-2" style="display:none;">
       <button class="btn btn-success" style="flex:1;" onclick="finalizeImport()">Побудувати графік</button>
       <button class="btn btn-outline" onclick="resetImportModal()">Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SECURE DELETE COURSE -->
+<div class="modal-backdrop" id="modal-delete-course">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="color:var(--danger);">Видалення курсу</h2>
+      <button class="close-btn" onclick="closeDeleteCourseModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="delete-course-target-id">
+      <p style="margin-bottom:8px;">Ви дійсно бажаєте безповоротно видалити цей курс та всі його заплановані й виконані прийоми?</p>
+      <div id="delete-course-target-name" style="font-weight:800; font-size:1.05rem; padding:10px 12px; background:var(--danger-light); color:var(--danger); border-radius:9px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-danger" id="btn-confirm-delete-course" style="flex:1;" disabled onclick="confirmDeleteCourse()">Так, видалити (2 с)</button>
+      <button type="button" class="btn btn-outline" onclick="closeDeleteCourseModal()">Скасувати</button>
     </div>
   </div>
 </div>
@@ -1343,10 +1449,15 @@ async function initNativeNotifications() {
     });
 
     LocalNotifications.addListener('localNotificationActionPerformed', event => {
-      const doseId = event.notification?.extra?.doseId;
+      const extra = event.notification?.extra || {};
+      const doseId = extra.doseId;
       if (!doseId) return;
       if (event.actionId === 'confirm_taken') {
-        markDoseTaken(doseId);
+        if (extra.courseId && extra.slotTs) {
+          markSlotTaken(extra.courseId, Number(extra.slotTs));
+        } else {
+          markDoseTaken(doseId);
+        }
       } else {
         openCourseByDose(doseId);
       }
@@ -1378,48 +1489,58 @@ async function syncNativeNotifications() {
     const repeatMax = state.settings.repeatMax || 3;
 
     const toSchedule = [];
+    const pendingByTs = new Map();
 
     for (const d of state.doses) {
       if (d.status !== 'pending') continue;
+      if (!pendingByTs.has(d.scheduledAt)) pendingByTs.set(d.scheduledAt, []);
+      pendingByTs.get(d.scheduledAt).push(d);
+    }
+
+    for (const [ts, slotDoses] of pendingByTs.entries()) {
       if (toSchedule.length >= 60) break;
+      const first = slotDoses[0];
+      const hasMed = slotDoses.some(x => (x.type || 'med') === 'med');
+      const actionTypeId = hasMed ? 'MED_DOSE_ACTIONS' : 'MEAL_DOSE_ACTIONS';
+      const itemsSummary = slotDoses.map(x =>
+        x.type === 'meal' ? x.medName : `#${x.order} ${x.medName} (${x.dosage})`
+      ).join('; ');
+      const slotKey = `${first.courseId}_${ts}`;
+      const extraPayload = { doseId: first.id, slotTs: ts, courseId: first.courseId };
 
-      const isMeal = d.type === 'meal';
-      const actionTypeId = isMeal ? 'MEAL_DOSE_ACTIONS' : 'MED_DOSE_ACTIONS';
-      const titleMain = isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`;
-
-      if (warnMs > 0 && d.scheduledAt - warnMs > now + 2000) {
+      if (warnMs > 0 && ts - warnMs > now + 2000) {
         toSchedule.push({
-          id: stringToIntId(d.id + '_warn'),
-          title: `Попередження за ${state.settings.warnMinutes} хв (${d.courseName})`,
-          body: `${titleMain} о ${formatTime(d.scheduledAt)}. ${d.note || ''}`,
-          schedule: { at: new Date(d.scheduledAt - warnMs), allowWhileIdle: true },
+          id: stringToIntId(slotKey + '_warn'),
+          title: `Попередження за ${state.settings.warnMinutes} хв (${first.courseName})`,
+          body: `О ${formatTime(ts)}: ${itemsSummary}`,
+          schedule: { at: new Date(ts - warnMs), allowWhileIdle: true },
           actionTypeId,
-          extra: { doseId: d.id }
+          extra: extraPayload
         });
       }
 
-      if (d.scheduledAt > now + 2000) {
+      if (ts > now + 2000) {
         toSchedule.push({
-          id: stringToIntId(d.id + '_main'),
-          title: `${isMeal ? 'Час прийому їжі' : 'Час прийому ліків'} (${d.courseName})`,
-          body: `${titleMain}. ${d.note || ''}`,
-          schedule: { at: new Date(d.scheduledAt), allowWhileIdle: true },
+          id: stringToIntId(slotKey + '_main'),
+          title: `${hasMed ? 'Час прийому за графіком' : 'Час прийому їжі'} (${first.courseName})`,
+          body: itemsSummary,
+          schedule: { at: new Date(ts), allowWhileIdle: true },
           actionTypeId,
-          extra: { doseId: d.id }
+          extra: extraPayload
         });
       }
 
       if (repeatEnabled) {
         for (let r = 1; r <= repeatMax; r++) {
-          const repTs = d.scheduledAt + r * repeatMs;
+          const repTs = ts + r * repeatMs;
           if (repTs > now + 2000 && toSchedule.length < 64) {
             toSchedule.push({
-              id: stringToIntId(`${d.id}_rep_${r}`),
-              title: `Повторне нагадування (${r}/${repeatMax}) — ${d.courseName}`,
-              body: `${titleMain} (заплановано на ${formatTime(d.scheduledAt)})`,
+              id: stringToIntId(`${slotKey}_rep_${r}`),
+              title: `Повторне нагадування (${r}/${repeatMax}) — ${first.courseName}`,
+              body: `За ${formatTime(ts)}: ${itemsSummary}`,
               schedule: { at: new Date(repTs), allowWhileIdle: true },
               actionTypeId,
-              extra: { doseId: d.id }
+              extra: extraPayload
             });
           }
         }
@@ -1497,14 +1618,17 @@ function escapeHtml(str) {
 
 function describeMedRule(m) {
   let schedDesc = '';
+  const dayStep = Math.max(1, parseInt(m.dayStep, 10) || 1);
+  const stepText = dayStep === 1 ? '' : (dayStep === 2 ? ', через добу' : `, кожні ${dayStep} діб`);
+
   if (m.mode === 'time') {
     schedDesc = m.timeSubtype === 'fixed'
-      ? `о ${(m.fixedTimes || []).join(', ')}`
+      ? `о ${(m.fixedTimes || []).join(', ')}${stepText}`
       : `кожні ${m.intervalHours} год`;
   } else {
     const off = parseInt(m.mealOffset, 10) || 0;
     const offText = off === 0 ? 'під час їжі' : (off < 0 ? `за ${Math.abs(off)} хв до їжі` : `через ${off} хв після їжі`);
-    schedDesc = `${(m.mealNames || []).join(', ')} (${offText})`;
+    schedDesc = `${(m.mealNames || []).join(', ')} (${offText})${stepText}`;
   }
   const delayText = m.delayVal > 0 ? `, відстрочка ${m.delayVal} ${m.delayUnit === 'days' ? 'діб' : 'год'}` : '';
   return `${m.count} прийомів, ${schedDesc}${delayText}`;
@@ -1529,6 +1653,7 @@ function generateDosesForCourse(course, preservePast = false) {
     const delayMs = (med.delayUnit === 'days' ? med.delayVal * 24 : med.delayVal) * 3600000;
     const medStartMs = courseStartMs + delayMs;
     const count = Math.max(1, parseInt(med.count, 10) || 1);
+    const dayStep = Math.max(1, parseInt(med.dayStep, 10) || 1);
 
     let occurrences = [];
 
@@ -1549,15 +1674,19 @@ function generateDosesForCourse(course, preservePast = false) {
         const startDay = new Date(medStartMs);
         startDay.setHours(0, 0, 0, 0);
         let dayOffset = 0;
+        let hasStarted = false;
         while (occurrences.length < count && dayOffset < 3650) {
+          let matchedThisDay = false;
           for (const mins of dailyMinutes) {
             const candidate = startDay.getTime() + dayOffset * 86400000 + mins * 60000;
             if (candidate >= medStartMs) {
               occurrences.push({ medTs: candidate });
+              matchedThisDay = true;
               if (occurrences.length >= count) break;
             }
           }
-          dayOffset++;
+          if (matchedThisDay) hasStarted = true;
+          dayOffset += hasStarted ? dayStep : 1;
         }
       }
     } else if (med.mode === 'meal') {
@@ -1579,7 +1708,9 @@ function generateDosesForCourse(course, preservePast = false) {
         const startDay = new Date(medStartMs);
         startDay.setHours(0, 0, 0, 0);
         let dayOffset = 0;
+        let hasStarted = false;
         while (occurrences.length < count && dayOffset < 3650) {
+          let matchedThisDay = false;
           for (const slot of mealSlots) {
             const baseDayTs = startDay.getTime() + dayOffset * 86400000;
             const medCandidate = baseDayTs + slot.medMins * 60000;
@@ -1591,10 +1722,12 @@ function generateDosesForCourse(course, preservePast = false) {
                 mealName: slot.mealName,
                 mealOffset: offset
               });
+              matchedThisDay = true;
               if (occurrences.length >= count) break;
             }
           }
-          dayOffset++;
+          if (matchedThisDay) hasStarted = true;
+          dayOffset += hasStarted ? dayStep : 1;
         }
       }
     }
@@ -1716,18 +1849,39 @@ function setScheduleFilter(flt) {
   renderSchedule();
 }
 
-function renderDoseCardHtml(dose, now, showCourseSubtitle = false) {
-  const isMeal = dose.type === 'meal';
-  let statusClass = isMeal ? 'type-meal' : '';
-  let badgeHtml = '';
-  const diffMin = Math.round((now - dose.scheduledAt) / 60000);
+function getDayKey(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
-  if (dose.status === 'taken') {
+function getCourseDayNumber(course, refTs) {
+  if (!course || !course.startAt) return null;
+  const startDay = new Date(course.startAt);
+  startDay.setHours(0, 0, 0, 0);
+  const targetDay = new Date(refTs);
+  targetDay.setHours(0, 0, 0, 0);
+  const diff = Math.round((targetDay.getTime() - startDay.getTime()) / 86400000);
+  return diff >= 0 ? diff + 1 : null;
+}
+
+function renderSlotCardHtml(slotDoses, now) {
+  const first = slotDoses[0];
+  const scheduledAt = first.scheduledAt;
+  const pendingDoses = slotDoses.filter(d => d.status === 'pending');
+  const takenDoses = slotDoses.filter(d => d.status === 'taken');
+  const allTaken = pendingDoses.length === 0 && takenDoses.length > 0;
+  const allSkipped = pendingDoses.length === 0 && takenDoses.length === 0;
+  const onlyMeal = slotDoses.every(d => d.type === 'meal');
+  const diffMin = Math.round((now - scheduledAt) / 60000);
+
+  let statusClass = onlyMeal ? 'type-meal' : '';
+  let badgeHtml = '';
+
+  if (allTaken) {
     statusClass = 'status-taken';
-    badgeHtml = isMeal
-      ? `<span class="badge badge-taken">${ICONS.check} Поїв о ${formatTime(dose.takenAt)}</span>`
-      : `<span class="badge badge-taken">${ICONS.check} Прийнято о ${formatTime(dose.takenAt)}</span>`;
-  } else if (dose.status === 'skipped') {
+    const lastTakenAt = Math.max(...takenDoses.map(d => d.takenAt || scheduledAt));
+    badgeHtml = `<span class="badge badge-taken">${ICONS.check} Виконано о ${formatTime(lastTakenAt)}</span>`;
+  } else if (allSkipped) {
     statusClass = 'status-skipped';
     badgeHtml = `<span class="badge badge-skipped">Пропущено</span>`;
   } else if (diffMin > 15) {
@@ -1735,41 +1889,70 @@ function renderDoseCardHtml(dose, now, showCourseSubtitle = false) {
     badgeHtml = `<span class="badge badge-overdue">Прострочено (${diffMin} хв)</span>`;
   } else if (diffMin >= -state.settings.warnMinutes) {
     statusClass = 'status-due';
-    badgeHtml = `<span class="badge badge-due">${isMeal ? 'Час поїсти' : 'Час прийому'}</span>`;
+    badgeHtml = `<span class="badge badge-due">${onlyMeal ? 'Час поїсти' : 'Час прийому'}</span>`;
   } else {
-    badgeHtml = isMeal
+    badgeHtml = onlyMeal
       ? `<span class="badge badge-meal">Прийом їжі</span>`
-      : `<span class="badge badge-pending">Заплановано</span>`;
+      : `<span class="badge badge-pending">${slotDoses.length > 1 ? `Подій: ${slotDoses.length}` : 'Заплановано'}</span>`;
   }
 
-  const titleHtml = isMeal
-    ? `<span style="display:inline-flex; align-items:center; gap:6px;">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
-    : `<span class="dose-order" title="Черговість прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>`;
+  const itemsHtml = slotDoses.map(dose => {
+    const isMeal = dose.type === 'meal';
+    const itemStateClass = dose.status === 'taken' ? 'item-taken' : (dose.status === 'skipped' ? 'item-skipped' : '');
+    const titleHtml = isMeal
+      ? `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--meal);">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
+      : `<span class="dose-order" title="Черговість прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>`;
 
-  const confirmBtnHtml = isMeal
-    ? `<button class="btn btn-meal btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">${ICONS.utensils}<span>Поїв</span></button>`
-    : `<button class="btn btn-success btn-sm" style="flex:1;" onclick="markDoseTaken('${dose.id}')">${ICONS.check}<span>Прийнято</span></button>`;
+    let itemControls = '';
+    if (dose.status === 'pending') {
+      itemControls = `
+        ${slotDoses.length > 1 ? `<button class="btn ${isMeal ? 'btn-meal' : 'btn-success'} btn-mini" title="Відмітити лише цей пункт" onclick="markDoseTaken('${dose.id}')">${ICONS.check}</button>` : ''}
+        <button class="btn btn-outline btn-mini" title="Змінити або перенести" onclick="openDoseModal('${dose.id}')">${ICONS.edit}</button>
+      `;
+    } else if (dose.status === 'taken') {
+      itemControls = `
+        <span class="badge badge-taken" style="font-size:0.74rem;">${ICONS.check} ${formatTime(dose.takenAt)}</span>
+        <button class="btn btn-outline btn-mini" title="Повернути в очікування" onclick="revertDoseToPending('${dose.id}')">${ICONS.undo}</button>
+      `;
+    } else {
+      itemControls = `
+        <span class="badge badge-skipped" style="font-size:0.74rem;">Пропущено</span>
+        <button class="btn btn-outline btn-mini" title="Повернути в очікування" onclick="revertDoseToPending('${dose.id}')">${ICONS.undo}</button>
+      `;
+    }
+
+    return `
+      <div class="slot-item-row ${itemStateClass}">
+        <div class="slot-item-main">
+          <div class="dose-med">${titleHtml}</div>
+          ${dose.note ? `<div class="dose-note-line">${ICONS.info}<span>${escapeHtml(dose.note)}</span></div>` : ''}
+        </div>
+        <div class="slot-item-controls">${itemControls}</div>
+      </div>`;
+  }).join('');
+
+  let footerActionHtml = '';
+  if (pendingDoses.length > 0) {
+    const btnClass = onlyMeal ? 'btn-meal' : 'btn-success';
+    const btnLabel = pendingDoses.length > 1
+      ? `Виконано все (${pendingDoses.length})`
+      : (onlyMeal ? 'Поїв' : 'Прийнято');
+    footerActionHtml = `
+      <div class="dose-actions">
+        <button class="btn ${btnClass} btn-sm" style="flex:1;" onclick="markSlotTaken('${first.courseId}', ${scheduledAt})">${ICONS.check}<span>${btnLabel}</span></button>
+      </div>`;
+  }
 
   return `
     <div class="dose-card ${statusClass}">
       <div class="dose-top-line">
         <div class="dose-time-group">
-          <span class="dose-time">${formatTime(dose.scheduledAt)}</span>
-          <span class="dose-date-chip">${formatDateBadge(dose.scheduledAt)}</span>
+          <span class="dose-time">${formatTime(scheduledAt)}</span>
         </div>
         <div>${badgeHtml}</div>
       </div>
-      <div class="dose-med">${titleHtml}</div>
-      ${showCourseSubtitle ? `<div class="hint">Курс: ${escapeHtml(dose.courseName)}</div>` : ''}
-      ${dose.note ? `<div class="dose-note-line">${ICONS.info}<span>${escapeHtml(dose.note)}</span></div>` : ''}
-      <div class="dose-actions">
-        ${dose.status === 'pending' ? `
-          ${confirmBtnHtml}
-          <button class="btn btn-outline btn-sm" onclick="openDoseModal('${dose.id}')">${ICONS.edit}<span>Змінити</span></button>
-        ` : `
-          <button class="btn btn-outline btn-sm" onclick="revertDoseToPending('${dose.id}')">${ICONS.undo}<span>Повернути в очікування</span></button>
-        `}
-      </div>
+      <div class="slot-items-list">${itemsHtml}</div>
+      ${footerActionHtml}
     </div>`;
 }
 
@@ -1780,6 +1963,8 @@ function renderSchedule() {
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
   const endOfToday = new Date(startOfToday.getTime() + 86400000);
+  const todayKey = getDayKey(now);
+  const tomorrowKey = getDayKey(now + 86400000);
 
   let activeCourse = state.courses.find(c => c.id === state.activeCourseId);
   if (!activeCourse && state.courses.length > 0) {
@@ -1841,17 +2026,55 @@ function renderSchedule() {
     return;
   }
 
-  let html = '';
-  let lastDateLabel = '';
-
+  // Group doses by Day -> then by exact timestamp slot
+  const daysMap = new Map();
   list.forEach(dose => {
     const refTs = scheduleFilter === 'taken' ? (dose.takenAt || dose.scheduledAt) : dose.scheduledAt;
-    const dateLabel = formatDateFull(refTs);
-    if (dateLabel !== lastDateLabel) {
-      html += `<div class="date-divider">${dateLabel}</div>`;
-      lastDateLabel = dateLabel;
+    const dKey = getDayKey(refTs);
+    if (!daysMap.has(dKey)) {
+      daysMap.set(dKey, { refTs, slotsMap: new Map(), allDayDoses: [] });
     }
-    html += renderDoseCardHtml(dose, now, false);
+    const dayObj = daysMap.get(dKey);
+    dayObj.allDayDoses.push(dose);
+    if (!dayObj.slotsMap.has(dose.scheduledAt)) {
+      dayObj.slotsMap.set(dose.scheduledAt, []);
+    }
+    dayObj.slotsMap.get(dose.scheduledAt).push(dose);
+  });
+
+  let html = '';
+  daysMap.forEach((dayObj, dKey) => {
+    const isToday = dKey === todayKey;
+    const isTomorrow = dKey === tomorrowKey;
+    const dayNum = getCourseDayNumber(activeCourse, dayObj.refTs);
+    const activeDosesInDay = dayObj.allDayDoses.filter(d => d.status !== 'skipped');
+    const takenInDay = activeDosesInDay.filter(d => d.status === 'taken').length;
+
+    let relBadge = '';
+    if (isToday) relBadge = `<span class="badge badge-active-course">Сьогодні</span>`;
+    else if (isTomorrow) relBadge = `<span class="badge badge-due">Завтра</span>`;
+    else if (dayNum) relBadge = `<span class="badge badge-pending">День ${dayNum}</span>`;
+
+    let slotsHtml = '';
+    dayObj.slotsMap.forEach(slotDoses => {
+      slotDoses.sort((a, b) => (a.order ?? 1) - (b.order ?? 1));
+      slotsHtml += renderSlotCardHtml(slotDoses, now);
+    });
+
+    html += `
+      <div class="day-group ${isToday ? 'day-group-today' : ''}">
+        <div class="day-group-header">
+          <div class="day-group-title">
+            ${ICONS.calendar}
+            <span>${formatDateFull(dayObj.refTs)}</span>
+            ${relBadge}
+          </div>
+          <span class="badge ${takenInDay === activeDosesInDay.length && activeDosesInDay.length > 0 ? 'badge-taken' : 'badge-pending'}">
+            ${takenInDay} / ${activeDosesInDay.length}
+          </span>
+        </div>
+        <div class="day-group-items">${slotsHtml}</div>
+      </div>`;
   });
 
   container.innerHTML = html;
@@ -1920,11 +2143,15 @@ function renderCourses() {
           </div>
         </div>
         <ul class="course-meds-progress-list">${medsSummary}</ul>
-        <div class="course-card-actions">
-          <button class="btn btn-success btn-sm btn-action-grow" onclick="openCourseSchedule('${c.id}')">${ICONS.calendar}<span>Графік</span></button>
-          <button class="btn btn-primary btn-sm btn-action-grow" onclick="openExportModal('${c.id}')">${ICONS.share}<span>Поділитися</span></button>
-          <button class="btn btn-outline btn-sm btn-icon-only" title="Редагувати" onclick="openCourseModal('${c.id}')">${ICONS.edit}</button>
-          <button class="btn btn-danger btn-sm btn-icon-only" title="Видалити" onclick="deleteCourse('${c.id}')">${ICONS.trash}</button>
+        <div class="course-card-actions-grid">
+          <div class="course-card-actions-row">
+            <button class="btn btn-success btn-sm" style="flex:1;" onclick="openCourseSchedule('${c.id}')">${ICONS.calendar}<span>Відкрити графік</span></button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openExportModal('${c.id}')">${ICONS.share}<span>Поділитися</span></button>
+          </div>
+          <div class="course-card-actions-row secondary-row">
+            <button class="btn btn-outline btn-sm" style="flex:2;" onclick="openCourseModal('${c.id}')">${ICONS.edit}<span>Редагувати курс</span></button>
+            <button class="btn btn-outline btn-sm" style="flex:1; color:var(--danger); border-color:var(--danger);" onclick="openDeleteCourseModal('${c.id}')">${ICONS.trash}<span>Видалити</span></button>
+          </div>
         </div>
       </div>`;
   }).join('');
@@ -2098,6 +2325,7 @@ function openMedForm(idx = -1) {
 
   if (idx >= 0) {
     const m = draftMeds[idx];
+    const step = Math.max(1, parseInt(m.dayStep, 10) || 1);
     document.getElementById('med-modal-title').textContent = 'Редагувати препарат';
     document.getElementById('med-name').value = m.name;
     document.getElementById('med-dosage').value = m.dosage;
@@ -2107,9 +2335,12 @@ function openMedForm(idx = -1) {
     document.getElementById('med-delay-unit').value = m.delayUnit;
     document.getElementById('med-mode').value = m.mode;
     document.getElementById('med-time-subtype').value = m.timeSubtype || 'fixed';
-    draftFixedTimes = [...(m.fixedTimes || ['08:00'])];
+    draftFixedTimes = [...(m.fixedTimes || [])];
+    document.getElementById('med-add-time-input').value = '08:00';
+    document.getElementById('med-time-day-step').value = step;
     document.getElementById('med-interval-hours').value = m.intervalHours || 8;
-    document.getElementById('med-meal-offset').value = m.mealOffset ?? -20;
+    document.getElementById('med-meal-offset').value = m.mealOffset ?? 0;
+    document.getElementById('med-meal-day-step').value = step;
     document.getElementById('med-note').value = m.note || '';
 
     mealBox.innerHTML = state.settings.meals.map(meal => `
@@ -2121,21 +2352,24 @@ function openMedForm(idx = -1) {
   } else {
     document.getElementById('med-modal-title').textContent = 'Додати препарат';
     document.getElementById('med-name').value = '';
-    document.getElementById('med-dosage').value = '1 табл.';
-    document.getElementById('med-count').value = 10;
+    document.getElementById('med-dosage').value = '';
+    document.getElementById('med-count').value = '';
     document.getElementById('med-order').value = draftMeds.length + 1;
     document.getElementById('med-delay-val').value = 0;
     document.getElementById('med-delay-unit').value = 'hours';
     document.getElementById('med-mode').value = 'time';
     document.getElementById('med-time-subtype').value = 'fixed';
-    draftFixedTimes = ['08:00'];
+    draftFixedTimes = [];
+    document.getElementById('med-add-time-input').value = '08:00';
+    document.getElementById('med-time-day-step').value = 1;
     document.getElementById('med-interval-hours').value = 8;
-    document.getElementById('med-meal-offset').value = -20;
+    document.getElementById('med-meal-offset').value = 0;
+    document.getElementById('med-meal-day-step').value = 1;
     document.getElementById('med-note').value = '';
 
-    mealBox.innerHTML = state.settings.meals.map((meal, i) => `
+    mealBox.innerHTML = state.settings.meals.map(meal => `
       <label class="chip-label">
-        <input type="checkbox" value="${escapeHtml(meal.name)}" ${i === 0 ? 'checked' : ''}>
+        <input type="checkbox" value="${escapeHtml(meal.name)}">
         <span>${escapeHtml(meal.name)} (${meal.time})</span>
       </label>
     `).join('');
@@ -2203,6 +2437,11 @@ function saveMedToDraft() {
   const idx = parseInt(document.getElementById('edit-med-index').value, 10);
   const existingId = idx >= 0 ? draftMeds[idx].id : uid('med');
 
+  const dayStepRaw = mode === 'meal'
+    ? document.getElementById('med-meal-day-step').value
+    : document.getElementById('med-time-day-step').value;
+  const dayStep = Math.max(1, parseInt(dayStepRaw, 10) || 1);
+
   const medObj = {
     id: existingId,
     name,
@@ -2213,6 +2452,7 @@ function saveMedToDraft() {
     delayUnit: document.getElementById('med-delay-unit').value,
     mode,
     timeSubtype,
+    dayStep,
     fixedTimes: [...draftFixedTimes],
     intervalHours: Math.max(1, parseFloat(document.getElementById('med-interval-hours').value) || 8),
     mealNames: selectedMeals,
@@ -2257,15 +2497,61 @@ function saveCourse() {
   switchTab('schedule', document.querySelectorAll('nav.bottom-nav button')[0]);
 }
 
-function deleteCourse(courseId) {
-  if (!confirm('Видалити цей курс та всі його заплановані прийоми?')) return;
-  state.courses = state.courses.filter(c => c.id !== courseId);
+let deleteCourseTimer = null;
+
+function closeDeleteCourseModal() {
+  if (deleteCourseTimer) {
+    clearInterval(deleteCourseTimer);
+    deleteCourseTimer = null;
+  }
+  closeModal('modal-delete-course');
+}
+
+function openDeleteCourseModal(courseId) {
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return;
+  if (deleteCourseTimer) {
+    clearInterval(deleteCourseTimer);
+    deleteCourseTimer = null;
+  }
+  document.getElementById('delete-course-target-id').value = c.id;
+  document.getElementById('delete-course-target-name').textContent = c.name;
+
+  const btn = document.getElementById('btn-confirm-delete-course');
+  let secondsLeft = 2;
+  btn.disabled = true;
+  btn.textContent = `Так, видалити (${secondsLeft} с)`;
+
+  openModal('modal-delete-course');
+
+  deleteCourseTimer = setInterval(() => {
+    secondsLeft--;
+    if (secondsLeft > 0) {
+      btn.textContent = `Так, видалити (${secondsLeft} с)`;
+    } else {
+      clearInterval(deleteCourseTimer);
+      deleteCourseTimer = null;
+      btn.disabled = false;
+      btn.textContent = 'Так, видалити';
+    }
+  }, 1000);
+}
+
+function confirmDeleteCourse() {
+  const btn = document.getElementById('btn-confirm-delete-course');
+  if (btn.disabled) return;
+  const courseId = document.getElementById('delete-course-target-id').value;
+  const c = state.courses.find(x => x.id === courseId);
+  if (!c) return;
+
+  state.courses = state.courses.filter(x => x.id !== courseId);
   state.doses = state.doses.filter(d => d.courseId !== courseId);
   if (state.activeCourseId === courseId) {
     state.activeCourseId = state.courses.length > 0 ? state.courses[0].id : null;
   }
   saveState();
   syncNativeNotifications();
+  closeDeleteCourseModal();
   renderCourses();
   renderSchedule();
 }
@@ -2276,6 +2562,24 @@ function markDoseTaken(doseId) {
   if (!d) return;
   d.status = 'taken';
   d.takenAt = Date.now();
+  saveState();
+  syncNativeNotifications();
+  dismissAlarmBanner();
+  renderSchedule();
+  renderCourses();
+}
+
+function markSlotTaken(courseId, scheduledAt) {
+  const now = Date.now();
+  let changed = false;
+  state.doses.forEach(d => {
+    if (d.courseId === courseId && d.scheduledAt === scheduledAt && d.status === 'pending') {
+      d.status = 'taken';
+      d.takenAt = now;
+      changed = true;
+    }
+  });
+  if (!changed) return;
   saveState();
   syncNativeNotifications();
   dismissAlarmBanner();
@@ -2648,6 +2952,21 @@ async function triggerTestSound() {
   }
 }
 
+function showSlotAlarmBanner(badgeText, title, body, courseId, scheduledAt, isMealOnly = false, itemCount = 1) {
+  document.getElementById('alarm-badge').textContent = badgeText;
+  document.getElementById('alarm-title').textContent = title;
+  document.getElementById('alarm-body').textContent = body;
+  const act = document.getElementById('alarm-actions');
+  const btnClass = isMealOnly ? 'btn-meal' : 'btn-success';
+  const btnLabel = itemCount > 1 ? `Виконано все (${itemCount})` : (isMealOnly ? 'Поїв' : 'Прийнято');
+  act.innerHTML = `
+    <button class="btn ${btnClass} btn-sm" style="flex:1;" onclick="markSlotTaken('${courseId}', ${scheduledAt})">${btnLabel}</button>
+    <button class="btn btn-outline btn-sm" style="background:#374151; color:#fff; border:none;" onclick="openCourseSchedule('${courseId}'); dismissAlarmBanner();">Графік</button>
+    <button class="btn btn-outline btn-sm" style="background:#374151; color:#fff; border:none;" onclick="dismissAlarmBanner()">Пізніше</button>
+  `;
+  document.getElementById('alarm-overlay').classList.add('active');
+}
+
 function showAlarmBanner(badgeText, title, body, doseId, isMeal = false) {
   document.getElementById('alarm-badge').textContent = badgeText;
   document.getElementById('alarm-title').textContent = title;
@@ -2687,58 +3006,83 @@ function checkAlarmsTick() {
   const repeatMs = state.settings.repeatInterval * 60000;
   let stateChanged = false;
 
+  // Group pending doses by courseId + scheduledAt for consolidated alerts
+  const pendingSlots = new Map();
   for (const d of state.doses) {
     if (d.status !== 'pending') continue;
-    const isMeal = d.type === 'meal';
+    const key = `${d.courseId}_${d.scheduledAt}`;
+    if (!pendingSlots.has(key)) pendingSlots.set(key, []);
+    pendingSlots.get(key).push(d);
+  }
 
-    if (warnMs > 0 && !d.warnSent && now >= d.scheduledAt - warnMs && now < d.scheduledAt) {
-      d.warnSent = true;
+  for (const [, slotDoses] of pendingSlots.entries()) {
+    const first = slotDoses[0];
+    const hasMed = slotDoses.some(x => (x.type || 'med') === 'med');
+    const summaryTitle = slotDoses.length > 1
+      ? `${slotDoses.length} подій на ${formatTime(first.scheduledAt)}`
+      : (first.type === 'meal' ? first.medName : `#${first.order} ${first.medName} — ${first.dosage}`);
+    const summaryBody = slotDoses.map(x =>
+      x.type === 'meal' ? x.medName : `#${x.order} ${x.medName} (${x.dosage})`
+    ).join(' • ');
+
+    if (warnMs > 0 && slotDoses.some(x => !x.warnSent) && now >= first.scheduledAt - warnMs && now < first.scheduledAt) {
+      slotDoses.forEach(x => { x.warnSent = true; });
       stateChanged = true;
       playRingtone();
-      showAlarmBanner(
-        `ПОПЕРЕДЖЕННЯ ЗА ${state.settings.warnMinutes} ХВ (${d.courseName})`,
-        isMeal ? d.medName : `${d.medName} — ${d.dosage}`,
-        `${isMeal ? 'Прийом їжі' : 'Прийом'} заплановано на ${formatTime(d.scheduledAt)}. ${d.note || ''}`,
-        d.id,
-        isMeal
+      showSlotAlarmBanner(
+        `ПОПЕРЕДЖЕННЯ ЗА ${state.settings.warnMinutes} ХВ (${first.courseName})`,
+        summaryTitle,
+        `О ${formatTime(first.scheduledAt)}: ${summaryBody}`,
+        first.courseId,
+        first.scheduledAt,
+        !hasMed,
+        slotDoses.length
       );
       break;
     }
 
-    if (now >= d.scheduledAt && !d.lastNotifiedAt) {
-      d.lastNotifiedAt = now;
+    if (now >= first.scheduledAt && slotDoses.some(x => !x.lastNotifiedAt)) {
+      slotDoses.forEach(x => { if (!x.lastNotifiedAt) x.lastNotifiedAt = now; });
       stateChanged = true;
       playRingtone();
-      showAlarmBanner(
-        `${isMeal ? 'ЧАС ПРИЙОМУ ЇЖІ' : 'ЧАС ПРИЙОМУ ЛІКІВ'} (${d.courseName})`,
-        isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`,
-        `За графіком о ${formatTime(d.scheduledAt)}. ${d.note || ''}`,
-        d.id,
-        isMeal
+      showSlotAlarmBanner(
+        `${hasMed ? 'ЧАС ПРИЙОМУ ЗА ГРАФІКОМ' : 'ЧАС ПРИЙОМУ ЇЖІ'} (${first.courseName})`,
+        summaryTitle,
+        summaryBody,
+        first.courseId,
+        first.scheduledAt,
+        !hasMed,
+        slotDoses.length
       );
       renderSchedule();
       break;
     }
 
-    if (
-      state.settings.repeatEnabled &&
-      d.lastNotifiedAt &&
-      d.repeatCount < state.settings.repeatMax &&
-      now - d.lastNotifiedAt >= repeatMs
-    ) {
-      d.repeatCount++;
-      d.lastNotifiedAt = now;
+    const repLeader = slotDoses.find(x => x.lastNotifiedAt && x.repeatCount < state.settings.repeatMax && (now - x.lastNotifiedAt >= repeatMs));
+    if (state.settings.repeatEnabled && repLeader) {
+      const nextCount = (repLeader.repeatCount || 0) + 1;
+      slotDoses.forEach(x => {
+        x.repeatCount = nextCount;
+        x.lastNotifiedAt = now;
+      });
       stateChanged = true;
       playRingtone();
-      showAlarmBanner(
-        `ПОВТОРНЕ НАГАДУВАННЯ (${d.repeatCount}/${state.settings.repeatMax}) — ${d.courseName}`,
-        isMeal ? d.medName : `#${d.order} ${d.medName} — ${d.dosage}`,
-        `${isMeal ? 'Прийом їжі' : 'Прийом'} о ${formatTime(d.scheduledAt)} ще не відмічено!`,
-        d.id,
-        isMeal
+      showSlotAlarmBanner(
+        `ПОВТОРНЕ НАГАДУВАННЯ (${nextCount}/${state.settings.repeatMax}) — ${first.courseName}`,
+        summaryTitle,
+        `За ${formatTime(first.scheduledAt)}: ${summaryBody}`,
+        first.courseId,
+        first.scheduledAt,
+        !hasMed,
+        slotDoses.length
       );
       break;
     }
+  }
+
+  for (const d of state.doses) {
+    if (d.status !== 'pending') continue;
+    const isMeal = d.type === 'meal';
 
     // Escalate to guardian if all repeats exhausted + 1 repeat interval passed
     const escalationDelayMs = state.settings.repeatEnabled ? repeatMs : (15 * 60000);
