@@ -1219,7 +1219,7 @@
     <div class="modal-footer" style="flex-wrap:wrap;">
       <button class="btn btn-success" style="flex:1;" onclick="shareExportNative()">Надіслати</button>
       <button class="btn btn-primary" onclick="copyExportCode()">Копіювати</button>
-      <button class="btn btn-outline" onclick="downloadExportFile()">Файл .json</button>
+      <button class="btn btn-outline" onclick="downloadExportFile()">Зберегти файл</button>
     </div>
   </div>
 </div>
@@ -1234,7 +1234,7 @@
     <div class="modal-body">
       <div id="import-step-1">
         <div class="form-group">
-          <label>Оберіть файл курсу (.json)</label>
+          <label>Оберіть файл курсу</label>
           <input type="file" id="import-file-input" accept=".json,application/json" onchange="handleImportFile(event)">
         </div>
         <div class="form-group" style="margin-bottom:0;">
@@ -2658,7 +2658,7 @@ function openExportModal(courseId) {
   if (!c) return;
 
   const exportPayload = {
-    app: 'MedTracker',
+    app: 'MedGrafik',
     version: 1,
     course: {
       name: c.name,
@@ -2719,15 +2719,46 @@ function copyExportCode() {
   alert('Код курсу скопійовано в буфер обміну!');
 }
 
-function downloadExportFile() {
+async function downloadExportFile() {
   const content = document.getElementById('export-code-area').value;
   const filename = document.getElementById('modal-export').dataset.filename || 'course.json';
+
+  if (FilesystemPlugin) {
+    try {
+      const saved = await FilesystemPlugin.writeFile({
+        path: 'MedGrafik/' + filename,
+        data: content,
+        directory: 'DOCUMENTS',
+        encoding: 'utf8',
+        recursive: true
+      });
+      alert('Файл курсу успішно збережено у папку Документи:\nDocuments/MedGrafik/' + filename + (saved?.uri ? '\n\nШлях: ' + saved.uri : ''));
+      return;
+    } catch (e) {
+      try {
+        const savedRoot = await FilesystemPlugin.writeFile({
+          path: filename,
+          data: content,
+          directory: 'DOCUMENTS',
+          encoding: 'utf8'
+        });
+        alert('Файл курсу успішно збережено у папку Документи:\nDocuments/' + filename + (savedRoot?.uri ? '\n\nШлях: ' + savedRoot.uri : ''));
+        return;
+      } catch (e2) {
+        alert('Не вдалося зберегти файл у пам\'ять пристрою: ' + (e2?.message || e?.message || 'помилка доступу'));
+        return;
+      }
+    }
+  }
+
   const blob = new Blob([content], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
 
