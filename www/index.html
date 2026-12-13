@@ -845,7 +845,7 @@
 
       <div class="form-group">
         <label class="chip-label" style="width:100%; margin-bottom:8px;">
-          <input type="checkbox" id="set-show-meals" checked onchange="onShowMealsToggle()">
+          <input type="checkbox" id="set-show-meals" checked>
           <span>Показувати прийоми їжі у графіку (якщо до них прив'язані ліки)</span>
         </label>
         <label class="chip-label" id="remind-meals-chip" style="width:100%;">
@@ -1762,7 +1762,7 @@ function generateDosesForCourse(course, preservePast = false) {
         lastNotifiedAt: null
       });
 
-      if (state.settings.showMeals !== false && occ.mealTs && occ.mealName) {
+      if ((state.settings.showMeals !== false || state.settings.remindMeals !== false) && occ.mealTs && occ.mealName) {
         const alreadyKeptMeal = keptDoses.some(kd => kd.type === 'meal' && kd.mealName === occ.mealName && Math.abs(kd.scheduledAt - occ.mealTs) < 60000);
         if (!alreadyKeptMeal) {
           const mKey = `${occ.mealTs}_${occ.mealName.toLowerCase()}`;
@@ -2005,7 +2005,7 @@ function renderSchedule() {
     <button class="btn btn-sm btn-outline" style="flex-shrink:0;" onclick="switchTab('courses', document.querySelectorAll('nav.bottom-nav button')[1])">Курси (${state.courses.length})</button>
   `;
 
-  let list = state.doses.filter(d => d.courseId === activeCourse.id);
+  let list = state.doses.filter(d => d.courseId === activeCourse.id && (state.settings.showMeals !== false || d.type !== 'meal'));
 
   if (scheduleFilter === 'today') {
     list = list.filter(d => d.scheduledAt >= startOfToday.getTime() && d.scheduledAt < endOfToday.getTime());
@@ -2177,7 +2177,6 @@ function renderSettings() {
 
   document.getElementById('set-show-meals').checked = state.settings.showMeals !== false;
   document.getElementById('set-remind-meals').checked = state.settings.remindMeals !== false;
-  onShowMealsToggle();
   document.getElementById('set-ringtone').value = state.settings.ringtone || 'chime';
   onRingtoneSelectChange();
   if (state.settings.customRingtoneName) {
@@ -2249,26 +2248,17 @@ function removeMeal(idx) {
   renderSettings();
 }
 
-function onShowMealsToggle() {
-  const show = document.getElementById('set-show-meals').checked;
-  const remindCb = document.getElementById('set-remind-meals');
-  const remindChip = document.getElementById('remind-meals-chip');
-  remindCb.disabled = !show;
-  if (!show) remindCb.checked = false;
-  remindChip.style.opacity = show ? '1' : '0.5';
-}
-
 function toggleRepeatFields() {
   const on = document.getElementById('set-repeat-enabled').checked;
   document.getElementById('repeat-fields').style.display = on ? 'flex' : 'none';
 }
 
 function saveSettings() {
-  const prevShowMeals = state.settings.showMeals !== false;
+  const prevNeedMeals = (state.settings.showMeals !== false) || (state.settings.remindMeals !== false);
   state.settings.theme = document.getElementById('set-theme').value;
   applyTheme();
   state.settings.showMeals = document.getElementById('set-show-meals').checked;
-  state.settings.remindMeals = state.settings.showMeals && document.getElementById('set-remind-meals').checked;
+  state.settings.remindMeals = document.getElementById('set-remind-meals').checked;
   state.settings.ringtone = document.getElementById('set-ringtone').value;
   state.settings.warnMinutes = Math.max(0, parseInt(document.getElementById('set-warn-min').value, 10) || 0);
   state.settings.repeatEnabled = document.getElementById('set-repeat-enabled').checked;
@@ -2280,7 +2270,8 @@ function saveSettings() {
   state.settings.alertGuardianOnMiss = document.getElementById('set-alert-guardian').checked;
   saveState();
 
-  if (prevShowMeals !== state.settings.showMeals) {
+  const nextNeedMeals = (state.settings.showMeals !== false) || (state.settings.remindMeals !== false);
+  if (prevNeedMeals !== nextNeedMeals) {
     state.courses.forEach(c => generateDosesForCourse(c, true));
   } else {
     syncNativeNotifications();
@@ -2671,6 +2662,7 @@ function openExportModal(courseId) {
     version: 1,
     course: {
       name: c.name,
+      startAt: c.startAt || '',
       meds: c.meds.map(({ id, ...rest }) => rest)
     }
   };
@@ -2797,7 +2789,10 @@ function parseImportData() {
     ${medsPreviewHtml}
   `;
 
-  document.getElementById('import-start-time').value = toLocalDatetimeInputValue(new Date(Date.now() + 5 * 60000));
+  const defaultStartVal = (courseData.startAt && !isNaN(new Date(courseData.startAt).getTime()))
+    ? toLocalDatetimeInputValue(new Date(courseData.startAt))
+    : toLocalDatetimeInputValue(new Date(Date.now() + 5 * 60000));
+  document.getElementById('import-start-time').value = defaultStartVal;
 
   const localMealNames = state.settings.meals.map(m => m.name.toLowerCase());
   const unknownMeals = new Set();
