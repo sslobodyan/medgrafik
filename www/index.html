@@ -127,6 +127,11 @@
     align-items: center;
     gap: 8px;
   }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .header-clock {
     font-size: 0.86rem;
     background: rgba(255,255,255,0.18);
@@ -134,6 +139,85 @@
     border-radius: 20px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+  }
+  .btn-header-help {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-header-help:active { transform: scale(0.97); }
+  .live-rule-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.38;
+  }
+  .inline-help-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 1.5px solid var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-left: 5px;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  .inline-help-panel {
+    display: none;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border-left: 3px solid var(--primary);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .inline-help-panel.open { display: block; }
+  .help-section {
+    background: var(--surface-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .help-section h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .help-section p, .help-section li {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.42;
+    margin-bottom: 5px;
+  }
+  .help-section ul, .help-section ol {
+    padding-left: 18px;
+    margin: 4px 0;
   }
 
   main {
@@ -741,7 +825,13 @@
       <svg class="svg-icon svg-icon-lg" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
       <span>МедГрафік</span>
     </h1>
-    <div class="header-clock" id="live-clock">--:--</div>
+    <div class="header-right">
+      <div class="header-clock" id="live-clock">--:--</div>
+      <button type="button" class="btn-header-help" onclick="openHelpModal()" title="Довідка та інструкція">
+        <span>?</span>
+        <span>Довідка</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -996,10 +1086,7 @@
           <span>Керування даними</span>
         </span>
       </div>
-      <div class="row" style="gap:8px;">
-        <button class="btn btn-outline col" onclick="loadDemoCourse()">Демо-курс</button>
-        <button class="btn btn-danger col" onclick="resetAllData()">Очистити все</button>
-      </div>
+      <button class="btn btn-danger btn-block" onclick="resetAllData()">Очистити всі дані та налаштування</button>
     </div>
   </section>
 </main>
@@ -1069,42 +1156,47 @@
         </div>
         <div class="col">
           <label>Дозування *</label>
-          <input type="text" id="med-dosage" placeholder="1 табл.">
+          <input type="text" id="med-dosage" placeholder="1 табл." oninput="updateMedLivePreview()">
         </div>
       </div>
 
       <div class="row-align-bottom form-group">
         <div class="col">
           <label>Кількість прийомів *</label>
-          <input type="number" id="med-count" min="1" max="500" value="10">
+          <input type="number" id="med-count" min="1" max="500" value="10" oninput="updateMedLivePreview()">
         </div>
         <div class="col">
-          <label>Черговість прийому</label>
+          <label>Черговість прийому <button type="button" class="inline-help-btn" onclick="toggleInlineHelp('help-med-order')">?</button></label>
           <input type="number" id="med-order" min="1" max="50" value="1">
         </div>
       </div>
+      <div id="help-med-order" class="inline-help-panel" style="margin-bottom:10px;">
+        Порядок у списку, якщо на один час припадає кілька препаратів (наприклад, <code>1</code> — сорбент, <code>2</code> — основні ліки).
+      </div>
 
       <div class="form-group">
-        <label>Відстрочка старту від початку курсу</label>
+        <label>Відстрочка старту від початку курсу <button type="button" class="inline-help-btn" onclick="toggleInlineHelp('help-med-delay')">?</button></label>
         <div class="row-align-bottom">
           <div class="col">
-            <input type="number" id="med-delay-val" min="0" max="1000" value="0">
+            <input type="number" id="med-delay-val" min="0" max="1000" value="0" oninput="updateMedLivePreview()">
           </div>
           <div class="col">
-            <select id="med-delay-unit">
+            <select id="med-delay-unit" onchange="updateMedLivePreview()">
               <option value="hours">Годин</option>
               <option value="days">Діб (× 24 год)</option>
             </select>
           </div>
         </div>
-        <div class="hint">Для зміни дози: 1-й запис — 0 діб, 2-й — відстрочка (напр. 7 діб).</div>
+        <div id="help-med-delay" class="inline-help-panel">
+          Використовується, коли препарат починається не з 1-го дня курсу або змінюється дозування: 1-й запис — відстрочка <code>0</code>, 2-й запис — наприклад, <code>6</code> діб.
+        </div>
       </div>
 
       <div class="form-group">
         <label>Спосіб розкладу прийому</label>
         <select id="med-mode" onchange="toggleMedModeFields()">
           <option value="time">За часом (години або інтервал)</option>
-          <option value="meal">За прийомом їжі (до / після їжі)</option>
+          <option value="meal">За прийомом їжі (до / під час / після)</option>
         </select>
       </div>
 
@@ -1127,14 +1219,14 @@
           <div id="med-fixed-times-tags" class="chip-group" style="margin-bottom:10px;"></div>
           <div class="form-group" style="margin-bottom:0;">
             <label>Повторювати через (діб)</label>
-            <input type="number" id="med-time-day-step" min="1" max="365" value="1">
+            <input type="number" id="med-time-day-step" min="1" max="365" value="1" oninput="updateMedLivePreview()">
             <div class="hint"><code>1</code> — щодня, <code>2</code> — через добу, <code>3</code> — раз на 3 доби.</div>
           </div>
         </div>
 
         <div id="time-interval-box" style="display:none;">
           <label>Повторювати через (годин)</label>
-          <input type="number" id="med-interval-hours" min="1" max="168" value="8">
+          <input type="number" id="med-interval-hours" min="1" max="168" value="8" oninput="updateMedLivePreview()">
           <div class="hint">Перший прийом у момент старту препарату, далі кожні N годин.</div>
         </div>
       </div>
@@ -1148,15 +1240,18 @@
         <div class="row-align-bottom">
           <div class="col">
             <label>Зміщення від їжі (хв)</label>
-            <input type="number" id="med-meal-offset" min="-180" max="180" value="-20">
+            <input type="number" id="med-meal-offset" min="-180" max="180" value="0" oninput="updateMedLivePreview()">
           </div>
           <div class="col">
             <label>Повторювати через (діб)</label>
-            <input type="number" id="med-meal-day-step" min="1" max="365" value="1">
+            <input type="number" id="med-meal-day-step" min="1" max="365" value="1" oninput="updateMedLivePreview()">
           </div>
         </div>
-        <div class="hint" style="margin-top:4px;">Зміщення: <code>-30</code> = до їжі, <code>0</code> = під час, <code>+20</code> = після. Повтор: <code>1</code> = щодня, <code>2</code> = через добу.</div>
+        <div id="meal-offset-live-text" class="hint" style="margin-top:6px; font-weight:600; color:var(--primary);"></div>
+        <div class="hint" style="margin-top:2px;"><code>-20</code> = за 20 хв до прийому їжі, <code>0</code> = під час, <code>+15</code> = після. Повтор: <code>1</code> = щодня, <code>2</code> = через добу.</div>
       </div>
+
+      <div id="med-rule-live-preview" class="live-rule-box" style="display:none;"></div>
 
       <div class="form-group" style="margin-top:10px; margin-bottom:0;">
         <label>Примітка / інструкція</label>
@@ -1219,7 +1314,7 @@
     <div class="modal-footer" style="flex-wrap:wrap;">
       <button class="btn btn-success" style="flex:1;" onclick="shareExportNative()">Надіслати</button>
       <button class="btn btn-primary" onclick="copyExportCode()">Копіювати</button>
-      <button class="btn btn-outline" onclick="downloadExportFile()">Зберегти файл</button>
+      <button class="btn btn-outline" onclick="downloadExportFile()">Зберегти у файл</button>
     </div>
   </div>
 </div>
@@ -1284,6 +1379,94 @@
     <div class="modal-footer">
       <button type="button" class="btn btn-danger" id="btn-confirm-delete-course" style="flex:1;" disabled onclick="confirmDeleteCourse()">Так, видалити (2 с)</button>
       <button type="button" class="btn btn-outline" onclick="closeDeleteCourseModal()">Скасувати</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: COMPREHENSIVE USER HELP GUIDE -->
+<div class="modal-backdrop" id="modal-help">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Довідка: як користуватися МедГрафік</h2>
+      <button class="close-btn" onclick="closeModal('modal-help')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="help-section" style="border-left: 4px solid var(--primary); background: var(--surface-hover);">
+        <h3>Про застосунок та принцип роботи</h3>
+        <p><b>МедГрафік</b> — персональний помічник для точного дотримання призначень лікаря. Він перетворює складний рецепт на зрозумілий щоденний розклад, вчасно нагадує про прийом ліків чи їжі та допомагає родичам або лікарю контролювати виконання лікування.</p>
+        <p><b>Головний принцип роботи — від рецепта до щоденного графіка:</b></p>
+        <ol>
+          <li><b>Етап 1 — Наповнення курсу (рецепта):</b> у вкладці <b>«Курси»</b> ви задаєте назву лікування, дату початку та перелік препаратів (кількість прийомів, дозування, прив'язку до годин або прийомів їжі, відстрочку старту).</li>
+          <li><b>Етап 2 — Автоматична побудова розкладу:</b> на основі введеного курсу та вашого розкладу сніданку, обіду й вечері застосунок сам розкладає всі прийоми по календарних днях і годинах та об'єднує події одного часу в спільні картки.</li>
+          <li><b>Етап 3 — Щоденне виконання:</b> у вкладці <b>«Графік»</b> ви бачите план на сьогодні й наступні дні, отримуєте звукові нагадування та відмічаєте виконані прийоми одним дотиком.</li>
+        </ol>
+        <p style="margin-bottom:0;"><b>Приватність:</b> усі ваші курси та історія прийомів зберігаються локально лише на вашому смартфоні.</p>
+      </div>
+
+      <div class="help-section">
+        <h3>1. Швидкий старт</h3>
+        <ol>
+          <li>Перейдіть у <b>«Налаштування»</b> та вкажіть свій звичний час <b>Сніданку, Обіду та Вечері</b>.</li>
+          <li>У вкладці <b>«Курси»</b> натисніть <b>«Новий курс»</b> (або <b>«Завантажити»</b>, якщо курс вам надіслав лікар чи родич).</li>
+          <li>Натисніть <b>«Відкрити графік»</b> — додаток розрахує точний розклад усіх прийомів по днях і годинах.</li>
+        </ol>
+        <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="closeModal('modal-help'); loadDemoCourse();">
+          Завантажити демо-курс (готовий приклад)
+        </button>
+      </div>
+
+      <div class="help-section">
+        <h3>2. Вкладка «Графік»</h3>
+        <ul>
+          <li><b>Фільтри зверху:</b> <b>«Сьогодні»</b> — розклад на поточну добу; <b>«Актуальні»</b> — усі ще не виконані прийоми; <b>«Увесь графік»</b> — повний курс від першого до останнього дня; <b>«Виконані»</b> — історія прийнятих ліків.</li>
+          <li><b>Денні блоки:</b> усі події однієї доби об'єднані в один блок із датою та лічильником виконання за день (наприклад, <code>2 / 7</code>).</li>
+          <li><b>Об'єднання подій одного часу:</b> якщо на один час припадає кілька пунктів (наприклад, <i>Обід</i> та <i>2 препарати</i>), вони зібрані в одній картці. Кнопка <b>«Виконано все»</b> відмічає весь блок одним дотиком, а маленька галочка біля кожного рядка дозволяє відмітити пункти окремо.</li>
+          <li><b>Перенесення або пропуск:</b> іконка олівця біля препарату дозволяє змінити час конкретного прийому, дозування чи пропустити його, не ламаючи решту курсу.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>3. Створення та редагування курсу</h3>
+        <ul>
+          <li><b>Черговість прийому:</b> номер <code>1, 2, 3...</code> визначає порядок препаратів у межах одного часу (наприклад, <code>1</code> — до їжі/сорбент, <code>2</code> — основні ліки).</li>
+          <li><b>Відстрочка старту:</b> затримка початку прийому від старту курсу. Наприклад, якщо препарат №1 п'ється перші 6 діб, а препарат №2 починається з 7-ї доби — вкажіть для №2 відстрочку <code>6 діб</code>.</li>
+          <li><b>Повторювати через (діб):</b> <code>1</code> — щодня, <code>2</code> — через добу (через день), <code>3</code> — раз на 3 доби.</li>
+          <li><b>Зміщення від їжі (хв):</b> від'ємне число — <b>до</b> прийому їжі (<code>-20</code> = за 20 хв до сніданку), <code>0</code> — <b>під час</b> їжі, додатне число — <b>після</b> їжі (<code>+15</code> = через 15 хв після сніданку).</li>
+          <li><b>Редагування активного курсу:</b> під час зміни курсу вже відмічені («Виконані») прийоми зберігаються, перераховуються лише майбутні.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>4. Передача курсу іншій людині</h3>
+        <p>Натисніть <b>«Поділитися»</b> на картці курсу. Курс передається без прив'язки до ваших годин їжі — у отримувача автоматично підставиться його розклад сніданку, обіду та вечері.</p>
+        <ul>
+          <li><b>«Надіслати»</b> — відкриває системне меню смартфона для відправки у Telegram, Viber чи пошту.</li>
+          <li><b>«Копіювати»</b> — копіює текст курсу в буфер обміну, щоб вставити у повідомлення.</li>
+          <li><b>«Зберегти у файл»</b> — зберігає файл курсу у папку <code>Documents/MedGrafik/</code> на смартфоні.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h3>5. Налаштування та сповіщення</h3>
+        <ul>
+          <li><b>Прийоми їжі у графіку:</b> галочка <i>«Показувати прийоми їжі у графіку»</i> керує відображенням карток їжі на екрані, а <i>«Нагадувати звуком та сповіщенням»</i> — звуковим сигналом. Вони працюють незалежно.</li>
+          <li><b>Повтори сигналу:</b> якщо прийом не відмічено вчасно, додаток повторюватиме сигнал із заданим інтервалом (наприклад, кожні 10 хв, до 3 разів).</li>
+        </ul>
+      </div>
+
+      <div class="help-section" style="margin-bottom:0;">
+        <h3>6. Контроль та зв'язок з опікуном (Telegram)</h3>
+        <ol>
+          <li>Відкрийте бота <b>@MedGrafikAlertBot</b> у Telegram та натисніть <b>«Старт»</b> — бот покаже ваш числовий <b>Telegram ID</b>.</li>
+          <li><b>Для пацієнта:</b> впишіть свій ID, ID опікуна та ім'я пацієнта у розділі <i>«Контроль та зв'язок з опікуном»</i>, натисніть <b>«Прив'язати»</b> і збережіть налаштування. Якщо пацієнт пропустить прийом після всіх повторів, опікун отримає тривогу в Telegram.</li>
+          <li><b>Для опікуна / лікаря:</b> додайте пацієнта у розділ <i>«Мої підопічні»</i>. Кнопка <b>«Запитати звіт»</b> надішле вам у Telegram звіт про всі сьогоднішні прийоми пацієнта.</li>
+        </ol>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-block" onclick="closeModal('modal-help')">Зрозуміло</button>
     </div>
   </div>
 </div>
@@ -1637,7 +1820,8 @@ function describeMedRule(m) {
     schedDesc = `${(m.mealNames || []).join(', ')} (${offText})${stepText}`;
   }
   const delayText = m.delayVal > 0 ? `, відстрочка ${m.delayVal} ${m.delayUnit === 'days' ? 'діб' : 'год'}` : '';
-  return `${m.count} прийомів, ${schedDesc}${delayText}`;
+  const countSummary = formatTotalQuantitySummary(m.count, m.dosage);
+  return `${countSummary}, ${schedDesc}${delayText}`;
 }
 
 /* ================= SCHEDULE GENERATION ENGINE ================= */
@@ -1985,7 +2169,15 @@ function renderSchedule() {
       <div class="card empty-state">
         ${ICONS.pillLarge}
         <div><b>Немає обраного курсу лікування</b></div>
-        <div class="hint">Перейдіть у вкладку «Курси», створіть або завантажте курс і натисніть «Графік».</div>
+        <div class="hint" style="max-width:400px;">Створіть власний курс, завантажте призначення від лікаря або перегляньте готовий приклад.</div>
+        <div class="row" style="margin-top:10px; width:100%; max-width:420px; gap:8px;">
+          <button class="btn btn-primary btn-sm col" onclick="openCourseModal()">+ Новий курс</button>
+          <button class="btn btn-outline btn-sm col" onclick="openImportModal()">Завантажити</button>
+        </div>
+        <div class="row" style="margin-top:6px; width:100%; max-width:420px; gap:8px;">
+          <button class="btn btn-outline btn-sm col" onclick="loadDemoCourse()">Демо-курс</button>
+          <button class="btn btn-outline btn-sm col" onclick="openHelpModal()">? Інструкція</button>
+        </div>
       </div>`;
     return;
   }
@@ -2093,7 +2285,11 @@ function renderCourses() {
       <div class="card empty-state">
         ${ICONS.pillLarge}
         <div><b>Активних курсів ще немає</b></div>
-        <div class="hint">Натисніть «Новий курс» або завантажте курс, переданий лікарем чи родичами.</div>
+        <div class="hint" style="max-width:400px;">Натисніть «Новий курс», завантажте курс від лікаря або спробуйте демо-курс для ознайомлення.</div>
+        <div class="row" style="margin-top:10px; width:100%; max-width:420px; gap:8px;">
+          <button class="btn btn-outline btn-sm col" onclick="loadDemoCourse()">Демо-курс</button>
+          <button class="btn btn-outline btn-sm col" onclick="openHelpModal()">? Як це працює</button>
+        </div>
       </div>`;
     return;
   }
@@ -2354,7 +2550,7 @@ function openMedForm(idx = -1) {
 
     mealBox.innerHTML = state.settings.meals.map(meal => `
       <label class="chip-label">
-        <input type="checkbox" value="${escapeHtml(meal.name)}" ${(m.mealNames || []).includes(meal.name) ? 'checked' : ''}>
+        <input type="checkbox" value="${escapeHtml(meal.name)}" ${(m.mealNames || []).includes(meal.name) ? 'checked' : ''} onchange="updateMedLivePreview()">
         <span>${escapeHtml(meal.name)} (${meal.time})</span>
       </label>
     `).join('');
@@ -2378,28 +2574,150 @@ function openMedForm(idx = -1) {
 
     mealBox.innerHTML = state.settings.meals.map(meal => `
       <label class="chip-label">
-        <input type="checkbox" value="${escapeHtml(meal.name)}">
+        <input type="checkbox" value="${escapeHtml(meal.name)}" onchange="updateMedLivePreview()">
         <span>${escapeHtml(meal.name)} (${meal.time})</span>
       </label>
     `).join('');
   }
 
+  document.querySelectorAll('#modal-med .inline-help-panel').forEach(el => el.classList.remove('open'));
   renderFixedTimeTags();
   toggleMedModeFields();
   toggleTimeSubtype();
+  updateMedLivePreview();
   openModal('modal-med');
+}
+
+function openHelpModal() {
+  openModal('modal-help');
+}
+
+function toggleInlineHelp(panelId) {
+  const el = document.getElementById(panelId);
+  if (el) el.classList.toggle('open');
+}
+
+function inflectMealGenitive(mealName) {
+  const lower = (mealName || '').trim().toLowerCase();
+  const dict = {
+    'сніданок': 'сніданку',
+    'обід': 'обіду',
+    'полуденок': 'полуденка',
+    'вечеря': 'вечері',
+    'перекус': 'перекусу'
+  };
+  if (dict[lower]) return dict[lower];
+  return `прийому «${mealName}»`;
+}
+
+function formatMinsToHHMM(totalMins) {
+  const norm = ((totalMins % 1440) + 1440) % 1440;
+  const hh = String(Math.floor(norm / 60)).padStart(2, '0');
+  const mm = String(norm % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function formatTotalQuantitySummary(count, dosageRaw) {
+  const dosage = (dosageRaw || '').trim();
+  if (!dosage || count <= 0) return `${count} прийомів`;
+  const match = dosage.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+  if (match) {
+    const perDose = parseFloat(match[1].replace(',', '.'));
+    const unit = match[2].trim();
+    if (!isNaN(perDose) && perDose > 0) {
+      const totalVal = Math.round(count * perDose * 1000) / 1000;
+      const totalStr = String(totalVal).replace('.', ',');
+      return unit
+        ? `${count} прийомів по ${dosage} (всього: ${totalStr} ${unit})`
+        : `${count} прийомів по ${dosage} (всього: ${totalStr} доз)`;
+    }
+  }
+  return `${count} прийомів по ${dosage} (всього: ${count} доз)`;
+}
+
+function updateMedLivePreview() {
+  const mode = document.getElementById('med-mode').value;
+  const count = parseInt(document.getElementById('med-count').value, 10) || 0;
+  const dosage = document.getElementById('med-dosage').value.trim();
+  const countSummary = formatTotalQuantitySummary(count, dosage);
+  const delayVal = Math.max(0, parseFloat(document.getElementById('med-delay-val').value) || 0);
+  const delayUnit = document.getElementById('med-delay-unit').value;
+  const delayPart = delayVal > 0 ? ` (старт через ${delayVal} ${delayUnit === 'days' ? 'діб' : 'год'} від початку курсу)` : '';
+
+  const mealLiveEl = document.getElementById('meal-offset-live-text');
+  const previewBox = document.getElementById('med-rule-live-preview');
+
+  if (mode === 'meal') {
+    const selectedMeals = [...document.querySelectorAll('#med-meals-checkboxes input:checked')].map(cb => cb.value);
+    const off = parseInt(document.getElementById('med-meal-offset').value, 10) || 0;
+    const step = Math.max(1, parseInt(document.getElementById('med-meal-day-step').value, 10) || 1);
+    const stepText = step === 1 ? 'щодня' : (step === 2 ? 'через добу' : `кожні ${step} діб`);
+
+    let targetPhrase = 'їжі';
+    let exactTimeSuffix = '';
+    if (selectedMeals.length > 0) {
+      targetPhrase = selectedMeals.map(inflectMealGenitive).join(', ');
+      if (selectedMeals.length === 1) {
+        const mealObj = state.settings.meals.find(m => m.name.toLowerCase() === selectedMeals[0].toLowerCase());
+        if (mealObj) {
+          const [hh, mm] = mealObj.time.split(':').map(Number);
+          exactTimeSuffix = ` (о ${formatMinsToHHMM(hh * 60 + mm + off)})`;
+        }
+      }
+    }
+
+    let relPhrase = '';
+    if (off === 0) {
+      relPhrase = `Під час ${targetPhrase}${exactTimeSuffix}`;
+    } else if (off < 0) {
+      relPhrase = `За ${Math.abs(off)} хв до ${targetPhrase}${exactTimeSuffix}`;
+    } else {
+      relPhrase = `Через ${off} хв після ${targetPhrase}${exactTimeSuffix}`;
+    }
+
+    mealLiveEl.textContent = relPhrase;
+
+    if (selectedMeals.length > 0 && count > 0) {
+      previewBox.style.display = 'block';
+      previewBox.textContent = `${countSummary}: ${relPhrase.charAt(0).toLowerCase() + relPhrase.slice(1)}, ${stepText}${delayPart}`;
+    } else {
+      previewBox.style.display = 'none';
+    }
+  } else {
+    const sub = document.getElementById('med-time-subtype').value;
+    if (sub === 'fixed') {
+      const step = Math.max(1, parseInt(document.getElementById('med-time-day-step').value, 10) || 1);
+      const stepText = step === 1 ? 'щодня' : (step === 2 ? 'через добу' : `кожні ${step} діб`);
+      if (draftFixedTimes.length > 0 && count > 0) {
+        previewBox.style.display = 'block';
+        previewBox.textContent = `${countSummary} о ${draftFixedTimes.join(', ')}, ${stepText}${delayPart}`;
+      } else {
+        previewBox.style.display = 'none';
+      }
+    } else {
+      const intervalH = Math.max(1, parseFloat(document.getElementById('med-interval-hours').value) || 8);
+      if (count > 0) {
+        previewBox.style.display = 'block';
+        previewBox.textContent = `${countSummary} через кожні ${intervalH} год${delayPart}`;
+      } else {
+        previewBox.style.display = 'none';
+      }
+    }
+  }
 }
 
 function toggleMedModeFields() {
   const mode = document.getElementById('med-mode').value;
   document.getElementById('med-mode-time-box').style.display = mode === 'time' ? 'block' : 'none';
   document.getElementById('med-mode-meal-box').style.display = mode === 'meal' ? 'block' : 'none';
+  updateMedLivePreview();
 }
 
 function toggleTimeSubtype() {
   const sub = document.getElementById('med-time-subtype').value;
   document.getElementById('time-fixed-box').style.display = sub === 'fixed' ? 'block' : 'none';
   document.getElementById('time-interval-box').style.display = sub === 'interval' ? 'block' : 'none';
+  updateMedLivePreview();
 }
 
 function addFixedTimeTag() {
@@ -2409,12 +2727,14 @@ function addFixedTimeTag() {
     draftFixedTimes.push(val);
     draftFixedTimes.sort();
     renderFixedTimeTags();
+    updateMedLivePreview();
   }
 }
 
 function removeFixedTimeTag(t) {
   draftFixedTimes = draftFixedTimes.filter(x => x !== t);
   renderFixedTimeTags();
+  updateMedLivePreview();
 }
 
 function renderFixedTimeTags() {
