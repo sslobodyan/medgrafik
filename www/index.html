@@ -1297,6 +1297,61 @@
   </div>
 </div>
 
+<!-- MODAL: ADD MANUAL ONE-TIME DOSE -->
+<div class="modal-backdrop" id="modal-one-time">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Разова подія у графік</h2>
+      <button class="close-btn" onclick="closeModal('modal-one-time')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" id="one-time-med-select-group" style="display:none;">
+        <label>Швидкий вибір з препаратів курсу (необов'язково)</label>
+        <select id="one-time-med-preset" onchange="onOneTimePresetChange()"></select>
+      </div>
+
+      <div class="row-align-bottom form-group">
+        <div class="col" style="flex:2;">
+          <label>Назва препарату або події *</label>
+          <input type="text" id="one-time-name" placeholder="Напр. Нурофен або Вимірювання тиску">
+        </div>
+        <div class="col">
+          <label>Дозування *</label>
+          <input type="text" id="one-time-dosage" placeholder="1 табл.">
+        </div>
+      </div>
+
+      <div class="row-align-bottom form-group">
+        <div class="col" style="flex:2;">
+          <label>Дата та час *</label>
+          <input type="datetime-local" id="one-time-time" onchange="onOneTimeDateChange()">
+        </div>
+        <div class="col">
+          <label>Черговість</label>
+          <input type="number" id="one-time-order" min="1" max="50" value="1">
+        </div>
+      </div>
+      <div class="hint" style="margin-top:-6px; margin-bottom:10px;">Можна вказати будь-яку дату і час — як у минулому (наприклад, вчора), так і наперед.</div>
+
+      <div class="form-group">
+        <label class="chip-label" style="width:100%;">
+          <input type="checkbox" id="one-time-mark-taken">
+          <span>Одразу відмітити як виконано (прийнято)</span>
+        </label>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Примітка (необов'язково)</label>
+        <input type="text" id="one-time-note" placeholder="Напр. При високій температурі">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" style="flex:1;" onclick="saveOneTimeDose()">Додати у графік</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-one-time')">Скасувати</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: EXPORT COURSE -->
 <div class="modal-backdrop" id="modal-export">
   <div class="modal">
@@ -1425,6 +1480,7 @@
           <li><b>Денні блоки:</b> усі події однієї доби об'єднані в один блок із датою та лічильником виконання за день (наприклад, <code>2 / 7</code>).</li>
           <li><b>Об'єднання подій одного часу:</b> якщо на один час припадає кілька пунктів (наприклад, <i>Обід</i> та <i>2 препарати</i>), вони зібрані в одній картці. Кнопка <b>«Виконано все»</b> відмічає весь блок одним дотиком, а маленька галочка біля кожного рядка дозволяє відмітити пункти окремо.</li>
           <li><b>Перенесення або пропуск:</b> іконка олівця біля препарату дозволяє змінити час конкретного прийому, дозування чи пропустити його, не ламаючи решту курсу.</li>
+          <li><b>Разова подія (<code>+ Подія</code>):</b> кнопка у верхньому рядку графіка дозволяє вручну додати разовий прийом ліків чи процедуру без повторів — як наперед, так і заднім числом (наприклад, щоб зафіксувати вже прийняті вчора ліки).</li>
         </ul>
       </div>
 
@@ -1832,10 +1888,10 @@ function generateDosesForCourse(course, preservePast = false) {
   let keptDoses = [];
 
   if (preservePast) {
-    keptDoses = state.doses.filter(d => d.courseId === course.id && (d.status === 'taken' || d.status === 'skipped'));
+    keptDoses = state.doses.filter(d => d.courseId === course.id && (d.status === 'taken' || d.status === 'skipped' || d.isManual));
   }
 
-  state.doses = state.doses.filter(d => d.courseId !== course.id || (preservePast && (d.status === 'taken' || d.status === 'skipped')));
+  state.doses = state.doses.filter(d => d.courseId !== course.id || (preservePast && (d.status === 'taken' || d.status === 'skipped' || d.isManual)));
 
   const courseStartMs = new Date(course.startAt).getTime();
   const newDoses = [];
@@ -2091,9 +2147,10 @@ function renderSlotCardHtml(slotDoses, now) {
   const itemsHtml = slotDoses.map(dose => {
     const isMeal = dose.type === 'meal';
     const itemStateClass = dose.status === 'taken' ? 'item-taken' : (dose.status === 'skipped' ? 'item-skipped' : '');
+    const manualTag = dose.isManual ? ` <span class="badge badge-pending" style="font-size:0.7rem; padding:1px 6px; vertical-align:middle;">Разова</span>` : '';
     const titleHtml = isMeal
       ? `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--meal);">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
-      : `<span class="dose-order" title="Черговість прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>`;
+      : `<span class="dose-order" title="Черговість прийому">${dose.order}</span>${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>${manualTag}`;
 
     let itemControls = '';
     if (dose.status === 'pending') {
@@ -2196,7 +2253,10 @@ function renderSchedule() {
       <span style="color:var(--primary); display:flex;">${ICONS.clipboard}</span>
       ${selectorHtml}
     </div>
-    <button class="btn btn-sm btn-outline" style="flex-shrink:0;" onclick="switchTab('courses', document.querySelectorAll('nav.bottom-nav button')[1])">Курси (${state.courses.length})</button>
+    <div style="display:flex; gap:6px; flex-shrink:0;">
+      <button class="btn btn-sm btn-primary" onclick="openOneTimeDoseModal()">+ Подія</button>
+      <button class="btn btn-sm btn-outline" onclick="switchTab('courses', document.querySelectorAll('nav.bottom-nav button')[1])">Курси (${state.courses.length})</button>
+    </div>
   `;
 
   let list = state.doses.filter(d => d.courseId === activeCourse.id && (state.settings.showMeals !== false || d.type !== 'meal'));
@@ -2971,6 +3031,110 @@ function skipDoseFromModal() {
   syncNativeNotifications();
   closeModal('modal-dose');
   renderSchedule();
+  renderCourses();
+}
+
+function openOneTimeDoseModal() {
+  const activeCourse = state.courses.find(c => c.id === state.activeCourseId);
+  if (!activeCourse) return alert('Спочатку створіть або оберіть курс лікування.');
+
+  const presetGroup = document.getElementById('one-time-med-select-group');
+  const presetSelect = document.getElementById('one-time-med-preset');
+  if (activeCourse.meds && activeCourse.meds.length > 0) {
+    presetGroup.style.display = 'block';
+    presetSelect.innerHTML = `<option value="">— Ввести вручну —</option>` + activeCourse.meds.map((m, idx) =>
+      `<option value="${idx}">${escapeHtml(m.name)} (${escapeHtml(m.dosage)})</option>`
+    ).join('');
+  } else {
+    presetGroup.style.display = 'none';
+    presetSelect.innerHTML = '';
+  }
+
+  document.getElementById('one-time-name').value = '';
+  document.getElementById('one-time-dosage').value = '';
+  document.getElementById('one-time-time').value = toLocalDatetimeInputValue(new Date());
+  document.getElementById('one-time-order').value = 1;
+  document.getElementById('one-time-mark-taken').checked = false;
+  document.getElementById('one-time-note').value = '';
+  openModal('modal-one-time');
+}
+
+function onOneTimePresetChange() {
+  const activeCourse = state.courses.find(c => c.id === state.activeCourseId);
+  const val = document.getElementById('one-time-med-preset').value;
+  if (!activeCourse || val === '') return;
+  const med = activeCourse.meds[parseInt(val, 10)];
+  if (!med) return;
+  document.getElementById('one-time-name').value = med.name;
+  document.getElementById('one-time-dosage').value = med.dosage;
+  document.getElementById('one-time-order').value = med.order || 1;
+  document.getElementById('one-time-note').value = med.note || '';
+}
+
+function onOneTimeDateChange() {
+  const timeVal = document.getElementById('one-time-time').value;
+  if (!timeVal) return;
+  const ts = new Date(timeVal).getTime();
+  // Automatically check "mark as taken" if user selects a date/time in the past (more than 5 min ago)
+  if (!isNaN(ts) && ts < Date.now() - 5 * 60000) {
+    document.getElementById('one-time-mark-taken').checked = true;
+  }
+}
+
+function saveOneTimeDose() {
+  const activeCourse = state.courses.find(c => c.id === state.activeCourseId);
+  if (!activeCourse) return;
+
+  const medName = document.getElementById('one-time-name').value.trim();
+  const dosage = document.getElementById('one-time-dosage').value.trim();
+  const timeVal = document.getElementById('one-time-time').value;
+  if (!medName || !dosage || !timeVal) {
+    return alert('Вкажіть назву препарату, дозування та дату й час.');
+  }
+
+  const scheduledAt = new Date(timeVal).getTime();
+  if (isNaN(scheduledAt)) {
+    return alert('Некоректна дата або час.');
+  }
+
+  const markTaken = document.getElementById('one-time-mark-taken').checked;
+  const order = Math.max(1, parseInt(document.getElementById('one-time-order').value, 10) || 1);
+  const note = document.getElementById('one-time-note').value.trim();
+
+  state.doses.push({
+    id: uid('dose'),
+    type: 'med',
+    isManual: true,
+    courseId: activeCourse.id,
+    courseName: activeCourse.name,
+    medId: null,
+    medName,
+    dosage,
+    note,
+    order,
+    scheduledAt,
+    status: markTaken ? 'taken' : 'pending',
+    takenAt: markTaken ? scheduledAt : null,
+    warnSent: scheduledAt <= Date.now(),
+    repeatCount: 0,
+    lastNotifiedAt: scheduledAt <= Date.now() ? scheduledAt : null
+  });
+
+  sortAllDoses();
+  saveState();
+  syncNativeNotifications();
+  closeModal('modal-one-time');
+
+  // Switch filter to "all" if the added event is not today and current filter is "today"
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date(startOfToday.getTime() + 86400000);
+  const isToday = scheduledAt >= startOfToday.getTime() && scheduledAt < endOfToday.getTime();
+  if (!isToday && scheduleFilter === 'today') {
+    setScheduleFilter('all');
+  } else {
+    renderSchedule();
+  }
   renderCourses();
 }
 
