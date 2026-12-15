@@ -239,12 +239,16 @@
     font-weight: 800;
   }
   html[data-style="contrast"] .day-group-title {
-    font-size: 0.9rem;
-    gap: 5px;
+    font-size: 0.86rem;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  html[data-style="contrast"] .day-group-title span:first-of-type {
+    white-space: nowrap;
   }
   html[data-style="contrast"] .day-group-header .badge {
-    padding: 2px 7px;
-    font-size: 0.74rem;
+    padding: 2px 6px;
+    font-size: 0.72rem;
   }
 
   /* 4. COZY HOME (WARM CREAM & SAGE) */
@@ -2810,7 +2814,7 @@ function renderSlotCardHtml(slotDoses, now) {
       ? `<div class="dose-note-line" style="color:var(--meal); font-weight:600;">${ICONS.utensils}<span>${escapeHtml(mealRelText)}</span></div>`
       : '';
     const titleHtml = isMeal
-      ? `<span style="display:inline-flex; align-items:center; gap:6px; color:var(--meal); font-size:1.02rem;">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
+      ? `<span style="display:inline-flex; align-items:center; gap:5px; color:var(--meal); font-size:0.96rem;">${ICONS.utensils} ${escapeHtml(dose.medName)}</span>`
       : `${escapeHtml(dose.medName)} — <span style="color:var(--primary);">${escapeHtml(dose.dosage)}</span>${manualTag}`;
 
     let itemControls = '';
@@ -3872,31 +3876,54 @@ function copyExportCode() {
 
 async function downloadExportFile() {
   const content = document.getElementById('export-code-area').value;
-  const filename = document.getElementById('modal-export').dataset.filename || 'course.json';
+  const baseFilename = document.getElementById('modal-export').dataset.filename || 'course.json';
+  const courseName = document.getElementById('modal-export').dataset.coursename || 'Курс лікування';
+
+  // Build unique filename with timestamp to avoid Android Scoped Storage overwrite conflicts (file_notcreated)
+  const now = new Date();
+  const stamp = `${String(now.getDate()).padStart(2, '0')}${String(now.getMonth() + 1).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+  const cleanBase = baseFilename.replace(/\.json$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const uniqueFilename = `${cleanBase}_${stamp}.json`;
 
   if (FilesystemPlugin) {
     try {
-      const saved = await FilesystemPlugin.writeFile({
-        path: 'MedGrafik/' + filename,
+      if (FilesystemPlugin.requestPermissions) {
+        await FilesystemPlugin.requestPermissions().catch(() => {});
+      }
+    } catch (e) {}
+
+    // Attempt 1: Save directly to public Documents folder
+    try {
+      const savedRoot = await FilesystemPlugin.writeFile({
+        path: uniqueFilename,
         data: content,
         directory: 'DOCUMENTS',
-        encoding: 'utf8',
-        recursive: true
+        encoding: 'utf8'
       });
-      alert('Файл курсу успішно збережено у папку Документи:\nDocuments/MedGrafik/' + filename + (saved?.uri ? '\n\nШлях: ' + saved.uri : ''));
+      alert('Файл курсу успішно збережено у папку Документи:\nDocuments/' + uniqueFilename + (savedRoot?.uri ? '\n\nШлях: ' + savedRoot.uri : ''));
       return;
-    } catch (e) {
+    } catch (e1) {
+      // Attempt 2: Fallback to internal CACHE/DATA + native Share/Save dialog (always permitted on Android 10-15)
       try {
-        const savedRoot = await FilesystemPlugin.writeFile({
-          path: filename,
+        const cached = await FilesystemPlugin.writeFile({
+          path: uniqueFilename,
           data: content,
-          directory: 'DOCUMENTS',
+          directory: 'CACHE',
           encoding: 'utf8'
         });
-        alert('Файл курсу успішно збережено у папку Документи:\nDocuments/' + filename + (savedRoot?.uri ? '\n\nШлях: ' + savedRoot.uri : ''));
+        if (SharePlugin) {
+          await SharePlugin.share({
+            title: `Зберегти курс: ${courseName}`,
+            text: `Файл курсу «${courseName}» для МедГрафік`,
+            url: cached.uri,
+            dialogTitle: 'Оберіть папку або додаток для збереження'
+          });
+          return;
+        }
+        alert('Файл збережено у тимчасову пам\'ять додатка:\n' + cached.uri);
         return;
       } catch (e2) {
-        alert('Не вдалося зберегти файл у пам\'ять пристрою: ' + (e2?.message || e?.message || 'помилка доступу'));
+        alert('Не вдалося створити файл: ' + (e2?.message || e1?.message || 'помилка запису'));
         return;
       }
     }
@@ -3906,7 +3933,7 @@ async function downloadExportFile() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = uniqueFilename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
