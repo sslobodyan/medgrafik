@@ -25,7 +25,12 @@ jobs:
           java-version: "17"
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f "package-lock.json" ] || [ -f "npm-shrinkwrap.json" ]; then
+            npm ci
+          elif [ -f "package.json" ]; then
+            npm install
+          fi
 
       - name: Prepare web assets (www/index.html)
         run: |
