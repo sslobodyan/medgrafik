@@ -41,8 +41,12 @@ jobs:
             cp index.html www/index.html
           fi
 
-      - name: Sync Capacitor Android
-        run: npx cap sync android
+      - name: Ensure Android platform exists and sync Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
 
       - name: Set versionName 1.0 and versionCode 1
         run: |
