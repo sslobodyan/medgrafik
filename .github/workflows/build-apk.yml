@@ -50,16 +50,17 @@ jobs:
 
       - name: Set versionName 1.0 and versionCode 1
         run: |
-          python3 -c '
+          python3 - <<'EOF'
           from pathlib import Path
           import re
-          gradle_file = Path("android/app/build.gradle")
-          txt = gradle_file.read_text(encoding="utf-8")
-          txt = re.sub(r"versionCode\s+\d+", "versionCode 1", txt)
-          txt = re.sub(r"versionName\s+['"][^'"]+['"]", "versionName \"1.0\"", txt)
-          gradle_file.write_text(txt, encoding="utf-8")
-          '
 
+          gradle_file = Path("android/app/build.gradle")
+          if gradle_file.exists():
+              txt = gradle_file.read_text(encoding="utf-8")
+              txt = re.sub(r"\bversionCode\s+\d+", "versionCode 1", txt)
+              txt = re.sub(r"\bversionName\s+[\x27\"][^\x27\"]+[\x27\"]", 'versionName "1.0"', txt)
+              gradle_file.write_text(txt, encoding="utf-8")
+          EOF
       - name: Decode release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
