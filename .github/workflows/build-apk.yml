@@ -85,19 +85,21 @@ jobs:
           fi
 
           mkdir -p android/app
-          KS_PATH="android/app/medgrafik-release.keystore"
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KS_PATH"
-          if [ ! -s "$KS_PATH" ]; then
+          KS_ROOT="android/medgrafik-release.keystore"
+          KS_APP="android/app/medgrafik-release.keystore"
+          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KS_ROOT"
+          if [ ! -s "$KS_ROOT" ]; then
             echo "ERROR: Decoded keystore file is empty."
             exit 1
           fi
-          echo "OK: Keystore decoded to $KS_PATH ($(wc -c < "$KS_PATH") bytes)."
+          cp "$KS_ROOT" "$KS_APP"
+          echo "OK: Keystore decoded ($(wc -c < "$KS_ROOT") bytes) to $KS_ROOT and $KS_APP."
 
-          keytool -list -v -keystore "$KS_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /tmp/keytool_info.txt
+          keytool -list -v -keystore "$KS_ROOT" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /tmp/keytool_info.txt
           echo "OK: KEYSTORE_PASSWORD and KEY_ALIAS are valid."
           grep -E "^(Alias name|Creation date|Valid from|Owner:|Issuer:|SHA256:)" /tmp/keytool_info.txt || true
           rm -f /tmp/keytool_info.txt
-          echo "ALL GOOD: Secrets verified, keystore decoded to $KS_PATH, keystore password and alias confirmed."
+          echo "ALL GOOD: Secrets verified, keystore decoded cleanly without duplicate pathing."
 
       - name: Build signed Release APK
         env:
@@ -107,7 +109,7 @@ jobs:
         run: |
           cd android
           ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file=app/medgrafik-release.keystore \
+            -Pandroid.injected.signing.store.file=medgrafik-release.keystore \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
