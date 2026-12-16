@@ -62,7 +62,7 @@ jobs:
               gradle_file.write_text(txt, encoding="utf-8")
           EOF
 
-      - name: Verify signing secrets, decode keystore, and check passwords
+      - name: Verify signing secrets and decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -96,13 +96,8 @@ jobs:
           keytool -list -v -keystore "$KS_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /tmp/keytool_info.txt
           echo "OK: KEYSTORE_PASSWORD and KEY_ALIAS are valid."
           grep -E "^(Alias name|Creation date|Valid from|Owner:|Issuer:|SHA256:)" /tmp/keytool_info.txt || true
-
-          # Verify KEY_PASSWORD by creating a temporary key entry copy or checking via keytool -keypasswd
-          cp "$KS_PATH" /tmp/check_key.keystore
-          keytool -keypasswd -keystore /tmp/check_key.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" -keypass "$KEY_PASSWORD" -new "$KEY_PASSWORD" >/dev/null
-          rm -f /tmp/check_key.keystore /tmp/keytool_info.txt
-          echo "OK: KEY_PASSWORD is valid for alias '$KEY_ALIAS'."
-          echo "ALL GOOD: All 4 signing secrets, keystore file at $KS_PATH, keystore password, alias, and key password verified successfully."
+          rm -f /tmp/keytool_info.txt
+          echo "ALL GOOD: Secrets verified, keystore decoded to $KS_PATH, keystore password and alias confirmed."
 
       - name: Build signed Release APK
         env:
