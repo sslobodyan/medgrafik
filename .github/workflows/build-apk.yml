@@ -61,11 +61,19 @@ jobs:
               txt = re.sub(r"\bversionName\s+[\x27\"][^\x27\"]+[\x27\"]", 'versionName "1.0"', txt)
               gradle_file.write_text(txt, encoding="utf-8")
           EOF
-      - name: Decode release keystore
+
+      - name: Decode and verify release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/medgrafik-release.keystore
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/medgrafik-release.keystore
+          ls -lh android/medgrafik-release.keystore
+          keytool -list -v -keystore android/medgrafik-release.keystore -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | head -n 20
 
       - name: Build signed Release APK
         env:
@@ -74,9 +82,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd android
-          ./gradlew assembleRelease             -Pandroid.injected.signing.store.file=medgrafik-release.keystore             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"             -Pandroid.injected.signing.key.alias="$KEY_ALIAS"             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=medgrafik-release.keystore \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           cd ..
-          rm -f android/app/medgrafik-release.keystore
+          rm -f android/medgrafik-release.keystore android/app/medgrafik-release.keystore
 
       - name: Rename signed APK to MedGrafik-v1.0-release.apk
         run: |
