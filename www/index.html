@@ -1700,6 +1700,15 @@
           <span>Керування даними</span>
         </span>
       </div>
+      <p class="hint" style="margin-bottom:10px;">
+        Повна резервна копія включає курси, історію прийомів, розклад їжі, налаштування та зв'язок з опікуном.
+      </p>
+      <div class="row" style="gap:8px; margin-bottom:8px;">
+        <button type="button" class="btn btn-primary col" onclick="exportFullDatabase()">Експорт бази</button>
+        <button type="button" class="btn btn-outline col" onclick="triggerImportDatabase()">Імпорт бази</button>
+      </div>
+      <input type="file" id="import-db-file-input" accept=".json,application/json" style="display:none;" onchange="handleImportDatabaseFile(event)">
+      <div id="db-backup-status" class="hint" style="margin-bottom:10px;"></div>
       <button class="btn btn-danger btn-block" onclick="resetAllData()">Очистити всі дані та налаштування</button>
     </div>
   </section>
@@ -2136,7 +2145,7 @@
 
       <div class="help-section" style="margin-bottom:0; text-align:center; border-left: 4px solid var(--success); background: var(--surface);">
         <p style="font-weight:800; font-size:0.96rem; color:var(--text); margin-bottom:4px;">Бажаю усім здоров'я! Сергій Слободян</p>
-        <div class="hint" style="margin-top:0;">МедГрафік — версія 1.0</div>
+        <div class="hint" style="margin-top:0;">МедГрафік — версія 1.1</div>
       </div>
 
     </div>
@@ -4675,6 +4684,146 @@ async function requestWardReport(idx) {
   } else {
     statusEl.textContent = 'Помилка мережі при надсиланні запиту.';
   }
+}
+
+
+/* ================= FULL DATABASE BACKUP (EXPORT / IMPORT) ================= */
+function buildFullDatabaseBackup() {
+  return {
+    app: 'MedGrafik',
+    type: 'full_database_backup',
+    version: '1.1',
+    exportedAt: new Date().toISOString(),
+    storageKey: STORAGE_KEY,
+    state
+  };
+}
+
+function setDbBackupStatus(msg) {
+  const el = document.getElementById('db-backup-status');
+  if (el) el.textContent = msg || '';
+}
+
+async function exportFullDatabase() {
+  const content = JSON.stringify(buildFullDatabaseBackup(), null, 2);
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+  const filename = `medgrafik_backup_v1.1_${stamp}.json`;
+
+  if (FilesystemPlugin) {
+    try {
+      if (FilesystemPlugin.requestPermissions) {
+        await FilesystemPlugin.requestPermissions().catch(() => {});
+      }
+    } catch (e) {}
+
+    try {
+      const saved = await FilesystemPlugin.writeFile({
+        path: filename,
+        data: content,
+        directory: 'DOCUMENTS',
+        encoding: 'utf8'
+      });
+      const msg = `Резервну копію збережено у Documents/${filename}`;
+      setDbBackupStatus(msg);
+      alert(msg + (saved?.uri ? `\n\nШлях: ${saved.uri}` : ''));
+      return;
+    } catch (e1) {
+      try {
+        const cached = await FilesystemPlugin.writeFile({
+          path: filename,
+          data: content,
+          directory: 'CACHE',
+          encoding: 'utf8'
+        });
+        if (SharePlugin) {
+          await SharePlugin.share({
+            title: 'Резервна копія бази МедГрафік v1.1',
+            text: `Файл резервної копії ${filename}`,
+            url: cached.uri,
+            dialogTitle: 'Зберегти резервну копію бази'
+          });
+          setDbBackupStatus(`Файл ${filename} передано у меню збереження.`);
+          return;
+        }
+      } catch (e2) {}
+    }
+  }
+
+  if (navigator.share) {
+    try {
+      const file = new File([content], filename, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'Резервна копія МедГрафік v1.1', files: [file] });
+        setDbBackupStatus(`Експортовано ${filename}`);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  const blob = new Blob([content], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setDbBackupStatus(`Завантажено ${filename}`);
+}
+
+function triggerImportDatabase() {
+  const input = document.getElementById('import-db-file-input');
+  if (!input) return;
+  input.value = '';
+  input.click();
+}
+
+function handleImportDatabaseFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(String(e.target.result || ''));
+      const candidate = parsed?.type === 'full_database_backup' && parsed?.state ? parsed.state : parsed;
+      if (!candidate || !Array.isArray(candidate.courses) || !Array.isArray(candidate.doses)) {
+        alert('Файл не є коректною резервною копією бази МедГрафік.');
+        return;
+      }
+      if (!confirm(`Замінити поточну базу даних на копію з файлу «${file.name}»? Курсів: ${candidate.courses.length}, записів: ${candidate.doses.length}.`)) {
+        return;
+      }
+
+      const defaultSettings = JSON.parse(JSON.stringify(DEFAULT_STATE.settings));
+      state = {
+        settings: {
+          ...defaultSettings,
+          ...(candidate.settings || {}),
+          meals: Array.isArray(candidate.settings?.meals) && candidate.settings.meals.length > 0
+            ? candidate.settings.meals
+            : defaultSettings.meals,
+          wards: Array.isArray(candidate.settings?.wards) ? candidate.settings.wards : []
+        },
+        activeCourseId: candidate.activeCourseId || candidate.courses[0]?.id || null,
+        courses: candidate.courses,
+        doses: candidate.doses
+      };
+      sortAllDoses();
+      saveState();
+      applyTheme();
+      syncNativeNotifications();
+      renderSettings();
+      renderCourses();
+      renderSchedule();
+      setDbBackupStatus(`Імпортовано базу з «${file.name}».`);
+      alert('Базу даних успішно відновлено!');
+    } catch (err) {
+      alert('Помилка читання файлу резервної копії.');
+    }
+  };
+  reader.readAsText(file);
 }
 
 /* ================= INIT ================= */

@@ -54,7 +54,7 @@ jobs:
             npx --yes @capacitor/assets generate --android
           fi
 
-      - name: Set versionName 1.0 and versionCode 1
+      - name: Set versionName 1.1 and versionCode 2
         run: |
           python3 - <<'EOF'
           from pathlib import Path
@@ -63,8 +63,8 @@ jobs:
           gradle_file = Path("android/app/build.gradle")
           if gradle_file.exists():
               txt = gradle_file.read_text(encoding="utf-8")
-              txt = re.sub(r"\bversionCode\s+\d+", "versionCode 1", txt)
-              txt = re.sub(r"\bversionName\s+[\x27\"][^\x27\"]+[\x27\"]", 'versionName "1.0"', txt)
+              txt = re.sub(r"\bversionCode\s+\d+", "versionCode 2", txt)
+              txt = re.sub(r"\bversionName\s+[\x27\"][^\x27\"]+[\x27\"]", 'versionName "1.1"', txt)
               gradle_file.write_text(txt, encoding="utf-8")
           EOF
 
@@ -122,14 +122,14 @@ jobs:
           cd ..
           rm -f android/app/medgrafik-release.keystore android/medgrafik-release.keystore
 
-      - name: Rename signed APK to MedGrafik-v1.0-release.apk
+      - name: Rename signed APK to MedGrafik-v1.1-release.apk
         run: |
           APK_SRC=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           test -n "$APK_SRC"
-          cp "$APK_SRC" MedGrafik-v1.0-release.apk
+          cp "$APK_SRC" MedGrafik-v1.1-release.apk
 
       - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MedGrafik-v1.0-release-apk
-          path: MedGrafik-v1.0-release.apk
+          name: MedGrafik-v1.1-release-apk
+          path: MedGrafik-v1.1-release.apk
