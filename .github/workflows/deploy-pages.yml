@@ -2,13 +2,17 @@ name: Deploy PWA to GitHub Pages
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -18,7 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
+
+      - name: Ensure www/index.html is present
+        run: |
+          mkdir -p www
+          if [ -f "index-v1.0.html" ]; then
+            cp index-v1.0.html www/index.html
+          elif [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
+            cp index.html www/index.html
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

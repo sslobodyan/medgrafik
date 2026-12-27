@@ -2,7 +2,6 @@
   "appId": "ua.medgrafik.app",
   "appName": "МедГрафік",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon_config_sample",

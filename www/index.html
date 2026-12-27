@@ -1452,6 +1452,7 @@
   <section id="tab-schedule" class="tab-content active">
     <div class="card" style="padding:11px 12px;">
       <div id="schedule-active-course-bar" class="active-course-bar" style="display:none;"></div>
+      <div id="schedule-status-summary" style="display:none; margin-bottom:10px; padding:10px 12px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border-subtle); font-size:0.86rem;"></div>
       <div class="filter-grid">
         <button class="btn btn-sm btn-primary" id="flt-today" onclick="setScheduleFilter('today')">Сьогодні</button>
         <button class="btn btn-sm btn-outline" id="flt-upcoming" onclick="setScheduleFilter('upcoming')">Актуальні</button>
@@ -2876,6 +2877,54 @@ function renderSlotCardHtml(slotDoses, now) {
     </div>`;
 }
 
+function renderScheduleSummary(activeCourse) {
+  const el = document.getElementById('schedule-status-summary');
+  if (!el) return;
+  if (!activeCourse) {
+    el.style.display = 'none';
+    return;
+  }
+
+  const now = Date.now();
+  const startTs = new Date(activeCourse.startAt).getTime();
+  const endTs = getCourseEndTimestamp(activeCourse.id);
+  const currentDay = getCourseDayNumber(activeCourse, now) || 1;
+  const totalDays = endTs
+    ? Math.max(1, Math.floor((new Date(endTs).setHours(0, 0, 0, 0) - new Date(startTs).setHours(0, 0, 0, 0)) / 86400000) + 1)
+    : 1;
+
+  const medDoses = state.doses.filter(
+    d => d.courseId === activeCourse.id && (d.type || 'med') === 'med' && d.status !== 'skipped'
+  );
+  const totalTaken = medDoses.filter(d => d.status === 'taken').length;
+  const totalLeft = medDoses.filter(d => d.status === 'pending').length;
+
+  const rowsHtml = (activeCourse.meds || []).map(m => {
+    const mDoses = medDoses.filter(d => d.medId === m.id);
+    const taken = mDoses.filter(d => d.status === 'taken').length;
+    const left = mDoses.filter(d => d.status === 'pending').length;
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-top:1px dashed var(--border-subtle);">
+        <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${escapeHtml(m.name)}</b></span>
+        <span style="white-space:nowrap; font-variant-numeric:tabular-nums; font-size:0.82rem;">
+          <span style="color:var(--success); font-weight:700;">✓ ${taken}</span> · 
+          <span style="color:var(--text-muted);">залиш. <b>${left}</b></span>
+        </span>
+      </div>`;
+  }).join('');
+
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+      <span style="font-weight:800; color:var(--primary);">День ${currentDay} з ${totalDays}</span>
+      <span style="font-size:0.82rem; font-variant-numeric:tabular-nums;">
+        Прийнято: <b style="color:var(--success);">${totalTaken}</b> · Залишилось: <b>${totalLeft}</b>
+      </span>
+    </div>
+    ${rowsHtml}
+  `;
+}
+
 function renderSchedule() {
   const container = document.getElementById('schedule-container');
   const courseBar = document.getElementById('schedule-active-course-bar');
@@ -2895,6 +2944,8 @@ function renderSchedule() {
 
   if (!activeCourse) {
     courseBar.style.display = 'none';
+    const sumEl = document.getElementById('schedule-status-summary');
+    if (sumEl) sumEl.style.display = 'none';
     container.innerHTML = `
       <div class="card empty-state">
         ${ICONS.pillLarge}
@@ -2913,6 +2964,7 @@ function renderSchedule() {
   }
 
   courseBar.style.display = 'flex';
+  renderScheduleSummary(activeCourse);
   const selectorHtml = state.courses.length > 1
     ? `<select class="course-switcher-select" onchange="openCourseSchedule(this.value)">
         ${state.courses.map(c => `<option value="${c.id}" ${c.id === activeCourse.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}

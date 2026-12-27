@@ -37,7 +37,7 @@ jobs:
           mkdir -p www
           if [ -f "index-v1.0.html" ]; then
             cp index-v1.0.html www/index.html
-          elif [ -f "index.html" ]; then
+          elif [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
             cp index.html www/index.html
           fi
 
@@ -47,6 +47,12 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Generate Android icons from assets/
+        run: |
+          if [ -f "assets/icon-only.png" ] || [ -f "assets/icon-foreground.png" ] || [ -f "assets/icon.png" ]; then
+            npx --yes @capacitor/assets generate --android
+          fi
 
       - name: Set versionName 1.0 and versionCode 1
         run: |
